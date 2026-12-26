@@ -1,33 +1,166 @@
+<div align="center">
+
+**English** · [Русский](README.ru.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.png">
+  <img alt="BAH.DGTL STREAM — Personal torrent cinema for Windows & macOS" src="assets/hero-dark.png" width="100%">
+</picture>
+
+<br>
+
 # BAH.DGTL STREAM
 
-Бесплатный персональный торрент-кинотеатр для **Windows** и **macOS**.  
-Без рекламы, подписок и ручного поиска раздач: открыл, выбрал фильм по вкусу, нажал «Смотреть» — видео запускается сразу, а остальное докачивается в фоне.
+**Personal torrent cinema for Windows & macOS — smart taste picks, progressive TorrServer playback, 7 handcrafted skins, zero ads, local-first.**
 
-## Скачать
+<p>
+  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=release" alt="Release"></a>
+  <a href="https://github.com/bahead/bah-dgtl-stream/releases"><img src="https://img.shields.io/github/downloads/bahead/bah-dgtl-stream/total?style=flat-square&color=222730&label=downloads" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-1e222a?style=flat-square" alt="Platforms">
+  <img src="https://img.shields.io/badge/TorrServer-MatriX.152%20(GPL--3.0)-3a463f?style=flat-square" alt="TorrServer GPL-3.0">
+  <img src="https://img.shields.io/badge/data-local--first-2d6a4f?style=flat-square" alt="Local-First">
+</p>
 
-Актуальные сборки всегда доступны в разделе **[Releases](https://github.com/bahead/bah-dgtl-stream/releases/latest)**:
+[Download v1.0.0](#-download) · [Live Preview](#-live-preview) · [Visual Tour](#-visual-tour) · [How It Works](#-how-it-works) · [Install Guide](#-installation--first-run)
 
-- **Windows (x64, portable):** `BAH.DGTL-STREAM-v1.0.0-win-x64.exe` — установка не требуется, просто запустите файл.
-- **macOS (Apple Silicon — M1/M2/M3/M4):** `BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg`
-- **macOS (Intel):** `BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg`
+</div>
 
-> **Первый запуск на macOS:** приложение распространяется без платного сертификата Apple Developer. Перетащите `BAH.DGTL STREAM.app` в «Программы», затем нажмите правой кнопкой мыши → «Открыть» (или разрешите запуск в «Системные настройки → Конфиденциальность и безопасность»).
+---
 
-## Возможности
+## 📦 Download
 
-- **Умный подбор по вкусу:** учитывает любимых режиссёров, актёров, жанры, рейтинги Кинопоиска и IMDb одновременно, а также ваши личные оценки (1–10) и историю просмотров.
-- **Смотреть в один клик:** встроенный торрент-движок на базе TorrServer начинает воспроизведение по мере загрузки, с перемоткой и автосохранением места остановки.
-- **Свои карточки и богатая подача:** русские названия, постеры, описания, актёрский состав с фотографиями и фильмографиями, награды, трейлеры, разделы фильмов, сериалов (по сезонам и сериям) и мультфильмов.
-- **Поиск без логина и ключей:** работает сразу «из коробки» через общий прокси-сервер метаданных и открытые раздачи.
-- **7 тем оформления:** флагманский скин **Liquid** (светлый и тёмный нейроморфизм с плавными переходами), Обсидиан, Ультра, Рубин, Янтарь, Нуар и Светлая.
-- **Личная база остаётся у вас:** библиотека, избранное, оценки и настройки хранятся локально на вашем компьютере.
+Pre-built native binaries from [**Release v1.0.0**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.0.0) (built automatically via GitHub Actions):
 
-## Технологии и лицензии
+| Platform | Architecture | Download | Size | SHA-256 |
+| :--- | :--- | :--- | :---: | :--- |
+| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg) | 138.1 MB | `ce502355…cb02c2f` |
+| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg) | 142.9 MB | `12f4b4e7…369b02b` |
+| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.0.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-win-x64.exe) | 123.4 MB | `832fd382…b3c9b3` |
 
-- Встроенный торрент-движок: [TorrServer MatriX.152](https://github.com/YouROK/TorrServer) (лицензия **GPL-3.0**). Бинарный файл загружается из официального релиза при сборке и не хранится в этом репозитории.
-- Метаданные фильмов: используются открытые данные и API TMDB / Кинопоиск (проект не аффилирован с TMDB и Кинопоиском).
-- Интерфейс и логика: **BAH.DGTL** — Сергей Бах (`t.me/sergeybah`).
+<details>
+<summary>Full SHA-256 checksums</summary>
 
-## Сборка из исходников
+```text
+ce5023557889abda0404c1db42834586132a94b8485e7d70759004c72cb02c2f  BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg
+12f4b4e7018fede7f893dda2656a238e419916bd22b2b0ef553909abd369b02b  BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg
+832fd382b6db0ca102a8a20b5cdb3538dc4f902fade34d4be5e4d20bd4b3c9b3  BAH.DGTL-STREAM-v1.0.0-win-x64.exe
+```
+</details>
 
-Сборки для **Windows** и **macOS (arm64 + x64)** автоматизированы через GitHub Actions (`.github/workflows/build-release.yml`).
+---
+
+## 🎬 Live Preview
+
+<p align="center">
+  <img src="assets/demo.gif" alt="BAH.DGTL STREAM live interface tour" width="100%">
+</p>
+
+---
+
+## ✨ Why BAH.DGTL STREAM
+
+Most media tools either drown you in cluttered tracker pages or require hours of manual setup. **BAH.DGTL STREAM** turns movie nights into one fluid loop:
+
+- **Taste-driven recommendations** — filters by **IMDb and Kinopoisk ratings together** (`≥ 5.5` for movies, adjustable for series), weights your favorite directors, actors, genres, studios, and personal `1–10` ratings.
+- **One-click progressive playback** — embedded **TorrServer MatriX.152** engine buffers and starts streaming immediately while downloading in the background. Supports seeking and automatic resume.
+- **Rich film & series cards** — posters, synopses, awards, trailers, cast portraits with full filmographies, season-by-season tracking, and Russian dub status badges.
+- **Works out of the box** — zero accounts, zero subscriptions, zero API key setup required.
+- **Local-first privacy** — your watchlist, ratings, history, and local media links live in SQLite exclusively on your computer.
+- **7 handcrafted skins** — led by **Liquid Light** and **Liquid Dark** (tactile soft neumorphism with top-layer custom menus and crisp motion), plus *Obsidian*, *Ultra*, *Ruby*, *Amber*, *Noir*, and *Light*.
+
+---
+
+## 🖼 Visual Tour
+
+<p align="center">
+  <img src="assets/themes-strip.png" alt="4 distinct skins showcase" width="100%">
+</p>
+
+| Liquid Light | Liquid Dark |
+| :---: | :---: |
+| <img src="assets/screens/light-home.png" alt="Liquid Light Home"> | <img src="assets/screens/dark-home.png" alt="Liquid Dark Home"> |
+| *Pearl-sage soft neumorphism with crisp top-left highlight* | *Velvety matte graphite for late-night viewing* |
+
+| Compact List & Custom Menus | Rich Film Card & 1–10 Equalizer |
+| :---: | :---: |
+| <img src="assets/screens/list-dropdown.png" alt="Compact list with custom dropdown"> | <img src="assets/screens/film-card.png" alt="Film card modal with rating equalizer"> |
+| *Clean rows, top-layer Popover dropdowns across all 7 skins* | *Dual ratings, cast chips, trailer, audio check, personal meter* |
+
+---
+
+## ⚙ How It Works
+
+```mermaid
+flowchart LR
+    A["Personal Taste Engine<br/>(IMDb + KP + Directors + 1–10)"] --> B["Catalog & Metadata<br/>(Russian proxy, no login)"]
+    B --> C["Release Resolver<br/>(best Russian dub & quality)"]
+    C --> D["Embedded TorrServer<br/>(MatriX.152 progressive stream)"]
+    D --> E["Built-in Cinema Player<br/>(seek, resume, tracks, fullscreen)"]
+```
+
+1. **Zero-config discovery** — out of the box, the app fetches metadata and open torrent listings via a lightweight stateless proxy; you can also add your own local folders or custom sources in Settings.
+2. **Quality & audio awareness** — separates clean `4K / 1080p` releases from low-quality `TS / CAM` copies and flags items waiting for a proper Russian dub.
+3. **Resilient local storage** — `catalog.sqlite` and `media.sqlite` live in your OS app data directory with automatic backups before migrations.
+4. **Native window polish** — rounded frameless shell, double-click titlebar maximize, custom in-app confirm dialogs, and keyboard-accessible top-layer dropdown menus.
+5. **Cross-platform builds** — packaged cleanly for `macOS arm64`, `macOS x64`, and `Windows x64` via GitHub Actions with `Electron 45`.
+
+---
+
+## 🚀 Installation & First Run
+
+### Windows (`x64` Portable)
+1. Download `BAH.DGTL-STREAM-v1.0.0-win-x64.exe`.
+2. Double-click to run — **no installer required**.
+3. If Windows SmartScreen appears (unsigned open build), click **More info → Run anyway**.
+
+### macOS (`Apple Silicon` & `Intel`)
+1. Download the `.dmg` matching your chip (`arm64` for M1–M4, `x64` for Intel).
+2. Drag **BAH.DGTL STREAM.app** into **Applications**.
+3. **First launch** (app is built without a paid Apple Developer certificate):
+   - Right-click **BAH.DGTL STREAM.app** → **Open** → **Open**, *or*
+   - Run once in Terminal if macOS Gatekeeper says the app is damaged:
+     ```bash
+     xattr -cr "/Applications/BAH.DGTL STREAM.app"
+     ```
+
+### Player Shortcuts
+
+| Key | Action |
+| :--- | :--- |
+| `Space` | Play / Pause |
+| `←` / `→` | Seek `-10s` / `+10s` |
+| `↑` / `↓` | Volume up / down |
+| `M` | Mute / Unmute |
+| `F` | Toggle fullscreen |
+| `Esc` | Exit fullscreen / close dialog |
+
+---
+
+## ❓ FAQ
+
+**Is it really free?**  
+Yes. BAH.DGTL STREAM is released as a free flagship desktop product by **BAH.DGTL**.
+
+**Do I need to register or paste API keys?**  
+No. It works immediately after opening. Optional custom source keys and local media folders can be added under **Settings**.
+
+**Where is my data stored?**  
+Strictly on your machine:
+- Windows: `%APPDATA%\BAH-STREAM\`
+- macOS: `~/Library/Application Support/BAH-STREAM/`
+
+**Does it ship with personal data or tracking?**  
+No analytics, no telemetry, no accounts, and zero embedded personal databases.
+
+---
+
+## 📄 Open Source & Credits
+
+- **Streaming engine:** [TorrServer MatriX.152](https://github.com/YouROK/TorrServer) (**GPL-3.0**). Binaries are downloaded directly from the official release during GitHub Actions builds and are not committed to this repository.
+- **Metadata:** powered by public film databases and TMDB / Kinopoisk APIs (this project is not affiliated with or endorsed by TMDB or Kinopoisk).
+- **Design & Engineering:** **BAH.DGTL** — Sergei Bah ([t.me/sergeybah](https://t.me/sergeybah)).
+
+<div align="center">
+  <sub>Built with craft by <strong>BAH.DGTL</strong> · Looking for a custom desktop app, dashboard, or workflow automation? <a href="https://t.me/sergeybah">Reach out on Telegram</a>.</sub>
+</div>
