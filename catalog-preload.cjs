@@ -1,0 +1,1 @@
+'use strict';const {contextBridge,ipcRenderer}=require('electron');const call=(action,payload)=>{const r=ipcRenderer.sendSync('catalog:local',action,payload);if(!r?.ok)throw Error(r?.error||'Catalog unavailable');return r.value};contextBridge.exposeInMainWorld('streamCatalog',{initialize:p=>call('initialize',p),load:()=>call('load'),save:(s,revision)=>call('save',{s,revision})});

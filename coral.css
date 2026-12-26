@@ -1,0 +1,741 @@
+/* ── LIQUID / КОРАЛЛ 2.3: Светлый + Тёмный нейроморфизм ──
+   Эталоны: Lull Light (#dfe4e0 / #e5eae6 / #d3dbd5), Softest Login UI (☀/☾), Lull Dark (#1e222a / #222730 / #14171d).
+   Правила v23 (правки Баха 26.12):
+   1. Скруглённые прямоугольники вместо кругов/капсул: 12px контролы/кнопки/меню/инпуты, 9px бегунки, 8px бейджи, 18–22px плиты и модалки.
+   2. Идеальное вертикальное центрирование текста и SVG на всех кнопках, меню, чипах и рейтингах.
+   3. В Белом Liquid логотип и бренд ЧЁРНЫЕ (#111318), белый текст на светлых поверхностях полностью исключён.
+   4. Каждый пункт левого меню — реальная тактильная лунка (при наведении углубляется, активная — коралловая лава).
+   5. Нейроморфные чекбоксы с белой галочкой, ползунки и селекты со стрелкой. */
+
+body[data-theme="coral"] {
+  color-scheme: dark;
+  --bg: #1e222a; --side: #1e222a; --surface: #222730; --slab: #222730; --well: #14171d; --raised: #242934;
+  --ink: #eef1f6; --text: #cfd4dd; --muted: #98a0ad; --subtle: #788292;
+  --line: rgba(96, 106, 126, 0.28); --tile-border: transparent; --accent: #ff6a38; --accentDeep: #ff9468; --accentLight: #14171d; --primary-ink: #ffffff;
+  --chip: #14171d; --bar: #1e222a; --soft: #14171d;
+  --navtext: #b2bac7; --brand: #eef1f6; --secondary: #c4cad4; --hover: #14171d; --selected: #14171d; --shadow: none;
+  --hero-start: #1e222a; --hero-end: #1e222a;
+  --message-bg: #14171d; --message-color: #ffb394; --message-border: transparent;
+  --ok: #ff9468; --ok-bg: #14171d; --warn: #ffb394; --warn-bg: #14171d; --danger: #ff6a38; --danger-bg: #14171d;
+  --gold: #ffb394; --crown: #ffc9b3; --c-no: #ff9468; --c-seen: #ff9468; --c-fav: #ff9468; --c-trailer: #ff9468;
+  --radius-card: 18px; --radius-control: 12px; --radius-shell: 20px; --radius-panel: 22px; --radius-badge: 8px;
+  --pit: #14171d;
+  --lava: linear-gradient(155deg, #f05a28 0%, #cc3d0e 100%);
+  --out-1: 8px 10px 20px rgba(4, 6, 10, 0.78), -5px -5px 14px rgba(58, 66, 82, 0.28), inset 1px 1px 0 rgba(255, 255, 255, 0.08);
+  --in-1: inset 3px 4px 8px rgba(4, 6, 10, 0.88), inset -2px -3px 6px rgba(68, 76, 92, 0.40);
+  --in-2: inset 6px 8px 16px rgba(4, 6, 10, 0.94), inset -4px -5px 12px rgba(66, 74, 90, 0.36);
+  --in-lava: inset 2px 3px 7px rgba(100, 18, 0, 0.52), inset -2px -2px 5px rgba(255, 206, 184, 0.28), 0 5px 16px rgba(204, 61, 14, 0.30);
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H12C27 18 1 36 12 52S25 84 12 100H0Z'/%3E%3C/svg%3E");
+  --mark-bg: var(--lava); --mark-ink: #ffffff; --mark-text: #ff9468;
+  --coral-hover-ink: #ffffff;
+  --coral-btn-ink: #c6cdd8;
+  --coral-overlay: rgba(20, 23, 29, 0.88);
+  --coral-dialog-shadow: 0 28px 72px rgba(4, 6, 10, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --coral-frame-border: rgba(96, 106, 126, 0.35);
+  --coral-cover-bevel: inset 4px 6px 12px rgba(4, 6, 10, 0.76), inset -2px -3px 6px rgba(255, 255, 255, 0.09);
+  --coral-dot-off: #4a5364;
+  --coral-track: #101318;
+  --coral-divider: rgba(96, 106, 126, 0.28);
+  --coral-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23c6cdd8' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* ── БЕЛЫЙ LIQUID (Lull Light + Softest Login UI) ── */
+body[data-theme="coral"][data-coral-mode="light"] {
+  color-scheme: light;
+  --bg: #dfe4e0; --side: #dfe4e0; --surface: #e7ece8; --slab: #e7ece8; --well: #d1d9d3; --raised: #ebf0ec;
+  --ink: #151b18; --text: #2f3a34; --muted: #56635c; --subtle: #6d7b73;
+  --line: rgba(114, 128, 118, 0.34); --tile-border: transparent; --accent: #ff5921; --accentDeep: #c93d0d; --accentLight: #d1d9d3; --primary-ink: #ffffff;
+  --chip: #d1d9d3; --bar: #dfe4e0; --soft: #d1d9d3;
+  --navtext: #38443d; --brand: #111318; --secondary: #38443d; --hover: #cbd3cd; --selected: #cbd3cd; --shadow: none;
+  --hero-start: #dfe4e0; --hero-end: #dfe4e0;
+  --message-bg: #d1d9d3; --message-color: #a9320a; --message-border: transparent;
+  --ok: #b8370b; --ok-bg: #d1d9d3; --warn: #a9320a; --warn-bg: #d1d9d3; --danger: #b52c0c; --danger-bg: #d1d9d3;
+  --gold: #c93d0d; --crown: #b8370b; --c-no: #c93d0d; --c-seen: #c93d0d; --c-fav: #c93d0d; --c-trailer: #c93d0d;
+  --pit: #d1d9d3;
+  --lava: linear-gradient(155deg, #f05a28 0%, #cc3d0e 100%);
+  --out-1: 7px 9px 18px rgba(122, 136, 127, 0.48), -6px -6px 15px rgba(255, 255, 255, 0.98), inset 1.5px 1.5px 0 rgba(255, 255, 255, 0.92);
+  --in-1: inset 3px 4px 8px rgba(122, 135, 126, 0.68), inset -2px -3px 7px rgba(255, 255, 255, 0.96);
+  --in-2: inset 6px 8px 16px rgba(116, 130, 120, 0.78), inset -5px -6px 13px rgba(255, 255, 255, 0.98);
+  --in-lava: inset 2px 3px 6px rgba(112, 20, 0, 0.36), inset -2px -2px 5px rgba(255, 214, 194, 0.36), 0 5px 14px rgba(204, 61, 14, 0.28);
+  --mark-bg: var(--pit); --mark-ink: #111318; --mark-text: #111318;
+  --coral-hover-ink: #111318;
+  --coral-btn-ink: #2a342e;
+  --coral-overlay: rgba(223, 228, 224, 0.94);
+  --coral-dialog-shadow: 0 26px 64px rgba(58, 70, 62, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --coral-frame-border: rgba(255, 255, 255, 0.78);
+  --coral-cover-bevel: inset 3px 5px 10px rgba(114, 126, 118, 0.48), inset -2px -3px 6px rgba(255, 255, 255, 0.84);
+  --coral-dot-off: rgba(21, 27, 24, 0.28);
+  --coral-track: #c0cac3;
+  --coral-divider: rgba(114, 128, 118, 0.34);
+  --coral-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232a342e' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+}
+
+/* Встроенный тумблер светлый/тёмный виден только в скине Liquid */
+.coral-mode-toggle { display: none; }
+body[data-theme="coral"] .coral-mode-toggle {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  margin-bottom: 10px;
+  padding: 3px;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--pit) !important;
+  box-shadow: var(--in-2) !important;
+  cursor: pointer;
+  isolation: isolate;
+}
+body[data-theme="coral"] .coral-mode-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: calc(50% - 3px);
+  height: 30px;
+  border-radius: 9px;
+  background: var(--lava);
+  box-shadow: var(--in-lava);
+  transition: transform 320ms cubic-bezier(0.34, 1.35, 0.5, 1);
+  z-index: 0;
+}
+body[data-theme="coral"][data-coral-mode="dark"] .coral-mode-thumb { transform: translateX(100%); }
+body[data-theme="coral"] .coral-mode-opt {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 100%;
+  color: var(--muted);
+  transition: color 200ms;
+}
+body[data-theme="coral"] .coral-mode-opt svg {
+  width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block;
+}
+body[data-theme="coral"]:not([data-coral-mode="dark"]) .coral-mode-opt.is-sun,
+body[data-theme="coral"][data-coral-mode="dark"] .coral-mode-opt.is-moon { color: #ffffff; }
+
+/* Оболочка и управление окном */
+body[data-theme="coral"] .app-frame { background: var(--bg); border-color: var(--coral-frame-border); border-radius: var(--radius-shell); }
+body[data-theme="coral"] main { background: none; color: var(--ink); }
+body[data-theme="coral"] .window-controls { background: var(--slab); box-shadow: var(--out-1); border-radius: 12px; padding: 3px; gap: 2px; }
+body[data-theme="coral"] .window-btn { border-radius: 8px; color: var(--coral-btn-ink); display: grid; place-items: center; }
+body[data-theme="coral"] .window-btn:hover { background: var(--pit); box-shadow: var(--in-1); color: var(--coral-hover-ink); }
+body[data-theme="coral"] .window-close:hover { background: var(--lava); box-shadow: var(--in-lava); color: #fff; }
+
+/* Чужое движение выключено целиком */
+body[data-theme="coral"] :is(button, summary, a.film-rating-link, .film-tool-pill, .film-honor, .film-face-pic, .family-pic, .person-cover, .resume-card, .film-still-thumb):not(.window-btn) { translate: none !important; scale: none !important; rotate: none !important; }
+body[data-theme="coral"] :is(button, summary, a.film-rating-link, .film-tool-pill) :is(svg, svg *, b, .ui-ico):not(.brand-mark *) { animation: none !important; translate: none !important; scale: none !important; rotate: none !important; }
+body[data-theme="coral"] :is(.fx-slide, .fx-clip, .fx-burst) { display: none !important; }
+body[data-theme="coral"] :is(.primary, .hero-play, .film-play, .catalog-refresh-button, .film-honor)::after { display: none !important; }
+
+/* ── ЛЕВАЯ КОЛОНКА: бренд (чёрный логотип в белом режиме), впуклые пункты меню, темы ── */
+body[data-theme="coral"]:not([data-tv="on"]) .shell { grid-template-columns: 256px minmax(0, 1fr); }
+body[data-theme="coral"]:not([data-tv="on"]) aside { gap: 16px; padding: 20px 0 20px 20px; border: 0; background: none; overflow: visible; }
+body[data-theme="coral"]:not([data-tv="on"]) :is(.nav-group, aside .note, .theme-switch > span) { display: none !important; }
+body[data-theme="coral"]:not([data-tv="on"]) aside :is(.brand, nav, .theme-switch) {
+  margin: 0; border: 0; background: var(--slab); box-shadow: var(--out-1); border-radius: var(--radius-panel);
+}
+body[data-theme="coral"]:not([data-tv="on"]) aside .brand {
+  gap: 13px; flex: none; height: auto; min-height: 74px; padding: 14px 16px; display: flex; align-items: center;
+}
+body[data-theme="coral"] .brand-mark {
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--lava);
+  box-shadow: var(--in-lava);
+  color: #ffffff;
+}
+body[data-theme="coral"] .brand-mark svg {
+  display: block;
+  filter: drop-shadow(0.6px 0.8px 0 rgba(255, 196, 170, 0.72)) drop-shadow(-0.5px -0.6px 0 rgba(112, 24, 2, 0.45));
+}
+body[data-theme="coral"][data-coral-mode="light"] .brand-mark {
+  background: var(--pit);
+  box-shadow: var(--in-1);
+  color: #111318 !important;
+}
+body[data-theme="coral"][data-coral-mode="light"] .brand-mark svg {
+  color: #111318 !important;
+  filter: none !important;
+}
+body[data-theme="coral"][data-coral-mode="light"] .brand-copy small { color: #4c5a52 !important; }
+body[data-theme="coral"][data-coral-mode="light"] .brand-copy b { color: #111318 !important; }
+
+/* Навигация: в покое пункты чистые и ровные, при наведении вдавливаются в лунку, активный — коралловая лава */
+body[data-theme="coral"]:not([data-tv="on"]) aside nav {
+  display: grid; gap: 7px; flex: none; padding: 12px; overflow: visible;
+}
+body[data-theme="coral"]:not([data-tv="on"]) aside nav button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 14px;
+  gap: 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--navtext);
+  font-size: 14.5px;
+  font-weight: 500;
+  line-height: 1;
+  transition: color 160ms, background 180ms, box-shadow 180ms;
+}
+body[data-theme="coral"] aside nav button svg { width: 19px; height: 19px; flex: none; display: block; }
+body[data-theme="coral"] aside nav button .nav-label { display: inline-flex; align-items: center; line-height: 1.1; }
+body[data-theme="coral"]:not([data-tv="on"]) aside nav button:not(.active):is(:hover, :focus-visible) {
+  background: var(--pit);
+  box-shadow: var(--in-1);
+  color: var(--coral-hover-ink);
+}
+body[data-theme="coral"]:not([data-tv="on"]) aside nav button.active {
+  background: transparent;
+  box-shadow: none;
+  color: #ffffff;
+  font-weight: 600;
+}
+body[data-theme="coral"] aside nav button.active::before {
+  content: ""; display: block !important; position: absolute; inset: 0 -26px 0 0; z-index: -2; width: auto; height: auto; border-radius: 0;
+  background: var(--lava);
+  -webkit-mask: linear-gradient(#000 0 0) left / calc(100% - 25px) 100% no-repeat, var(--wave) right / 26px 100% no-repeat;
+  animation: coralPour 580ms cubic-bezier(0.5, 0.05, 0.25, 1) both;
+}
+body[data-theme="coral"] aside nav button.active::after {
+  content: ""; display: block !important; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: none; box-shadow: var(--in-lava);
+}
+body[data-theme="coral"] aside nav button.active .nav-label { animation: coralText 580ms both; }
+@keyframes coralPour { from { transform: translateX(-102%); } }
+@keyframes coralText { 0%, 42% { opacity: 0; filter: blur(6px); } 100% { opacity: 1; filter: none; } }
+
+body[data-theme="coral"]:not([data-tv="on"]) .theme-switch { margin-top: auto; padding: 12px; }
+body[data-theme="coral"] .theme-tones {
+  display: flex; flex-wrap: nowrap; justify-content: space-between; align-items: center; gap: 0;
+  padding: 5px; border-radius: 12px; background: var(--pit); box-shadow: var(--in-1);
+}
+body[data-theme="coral"] .theme-tones button, body[data-theme="coral"] .theme-tones button:hover {
+  border: 0; border-radius: 8px; background: none; box-shadow: none; display: grid; place-items: center; padding: 0;
+}
+body[data-theme="coral"] .theme-tones button .theme-dot { border-radius: 6px !important; }
+body[data-theme="coral"] .theme-tones button[aria-pressed="true"] { background: var(--slab); box-shadow: var(--out-1); }
+body[data-theme="coral"]:not([data-tv="on"]) .window-titlebar { left: 276px; }
+body[data-theme="coral"] :is(.nav-badge, .notif-bell-badge) {
+  background: var(--lava); color: #ffffff !important; border: 0; border-radius: 8px; box-shadow: var(--in-lava);
+  display: inline-flex; align-items: center; justify-content: center; line-height: 1;
+}
+
+/* ── ЭКРАН И ТИПОГРАФИКА ── */
+body[data-theme="coral"]:not([data-tv="on"]) main { padding: 48px clamp(26px, 2.8vw, 48px) 54px; }
+body[data-theme="coral"] #heading { font-size: clamp(32px, 3.2vw, 44px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; color: var(--ink); }
+body[data-theme="coral"] .heading-count { font-weight: 500; color: var(--muted); }
+body[data-theme="coral"] h2, body[data-theme="coral"] h3, body[data-theme="coral"] strong { color: var(--ink); }
+body[data-theme="coral"] p, body[data-theme="coral"] small, body[data-theme="coral"] label { color: var(--text); }
+
+/* ── КНОПКИ, ЧИПЫ — выпуклый нейроморфизм (отличается от впуклых инпутов!); при нажатии вдавливаются ── */
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player), .notif-popover, .app-toast) :is(button, summary, a.film-rating-link, .film-tool-pill, .sources-links a):not(.film-open, .film-row-open, .family-pick, .person-cover, .film-face, .resume-card, .hero-dot, .film-still-thumb, .history-poster-card, .notif-item, .person-hover-open, .film-episode, .film-backup, .person-bar-year, .is-lava, .coral-mode-toggle, .stream-confirm-ok) {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--slab) !important;
+  box-shadow: var(--out-1) !important;
+  color: var(--coral-btn-ink) !important;
+  transform: none !important;
+  opacity: 1;
+  line-height: 1.15;
+  vertical-align: middle;
+  transition: color 160ms, box-shadow 180ms !important;
+}
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player), .notif-popover, .app-toast) :is(button, summary, a.film-rating-link, .film-tool-pill, .sources-links a):not(.film-open, .film-row-open, .family-pick, .person-cover, .film-face, .resume-card, .hero-dot, .film-still-thumb, .history-poster-card, .notif-item, .person-hover-open, .film-episode, .person-bar-year, .is-lava, .coral-mode-toggle, .stream-confirm-ok):active {
+  box-shadow: var(--in-1) !important;
+}
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player), .notif-popover) :is(button, summary, a.film-rating-link, .film-tool-pill, .sources-links a):not(.film-open, .film-row-open, .family-pick, .person-cover, .film-face, .resume-card, .hero-dot, .film-still-thumb, .history-poster-card, .notif-item, .person-hover-open, .film-episode, .person-bar-year, .film-meter-clear, .chip-crown, .chip-remove, .coral-mode-toggle) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player)) button svg,
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player)) .film-tool-pill svg {
+  flex: none; display: block;
+}
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player), .notif-popover) :is(button, summary, a.film-rating-link, .film-tool-pill, .sources-links a):not(.film-open, .film-row-open, .family-pick, .person-cover, .film-face, .resume-card, .hero-dot, .film-still-thumb, .history-poster-card, .notif-item, .person-hover-open, .film-episode, .person-bar-year, .stream-confirm-ok):is(:hover, :focus-visible) {
+  color: var(--coral-hover-ink) !important;
+  box-shadow: 4px 6px 12px rgba(0, 0, 0, 0.14), -3px -3px 8px rgba(255, 255, 255, 0.45) !important;
+}
+body[data-theme="coral"][data-coral-mode="dark"] :is(main, dialog:not(.cinema-player), .notif-popover) :is(button, summary, a.film-rating-link, .film-tool-pill, .sources-links a):not(.film-open, .film-row-open, .family-pick, .person-cover, .film-face, .resume-card, .hero-dot, .film-still-thumb, .history-poster-card, .notif-item, .person-hover-open, .film-episode, .person-bar-year, .stream-confirm-ok):is(:hover, :focus-visible) {
+  box-shadow: 4px 6px 14px rgba(0, 0, 0, 0.7), -3px -3px 10px rgba(72, 82, 100, 0.28) !important;
+}
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player)) button:disabled { opacity: 0.58; }
+
+/* Активное состояние / коралловая лава */
+body[data-theme="coral"] :is(main, dialog:not(.cinema-player), .notif-popover) :is(button, .film-tool-pill):is([aria-pressed="true"], [aria-selected="true"], .active, .is-selected):not(.film-open, .film-row-open, .family-pick, .person-cover, .film-face, .resume-card, .hero-dot, .film-still-thumb, .history-poster-card, .film-episode),
+body[data-theme="coral"] .is-lava.is-lava.is-lava,
+body[data-theme="coral"] .app-toast button,
+body[data-theme="coral"] .stream-confirm .stream-confirm-ok {
+  border: 0 !important;
+  border-radius: 12px !important;
+  transform: none !important;
+  background: var(--lava) !important;
+  box-shadow: var(--in-lava) !important;
+  color: #ffffff !important;
+  text-shadow: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.15;
+}
+body[data-theme="coral"] :is(main, dialog) button[aria-pressed="true"] :is(svg, small, b, span),
+body[data-theme="coral"] :is(main, dialog) button.active :is(svg, small, b, span),
+body[data-theme="coral"] .is-lava :is(svg, small, b, span) { color: #ffffff !important; opacity: 1; }
+
+/* Поля ввода, селекты со стрелкой, нейроморфные чекбоксы и ползунки */
+body[data-theme="coral"] main input:not([type="range"], [type="checkbox"], [type="radio"]),
+body[data-theme="coral"] dialog input:not([type="range"], [type="checkbox"], [type="radio"]),
+body[data-theme="coral"] textarea {
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--pit) !important;
+  box-shadow: var(--in-1) !important;
+  color: var(--ink) !important;
+  min-height: 40px;
+  padding: 0 16px !important;
+  line-height: 1.25;
+}
+body[data-theme="coral"] main input::placeholder, body[data-theme="coral"] textarea::placeholder { color: var(--subtle); }
+body[data-theme="coral"] main input:focus-visible, body[data-theme="coral"] textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+body[data-theme="coral"] :is(main, dialog) select:not(.stream-select-native) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  min-height: 40px;
+  padding: 0 36px 0 14px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background-color: var(--slab) !important;
+  box-shadow: var(--out-1) !important;
+  color: var(--ink) !important;
+  background-image: var(--coral-chevron) !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 14px 14px !important;
+  cursor: pointer;
+}
+body[data-theme="coral"] select option { background: var(--slab); color: var(--ink); }
+
+/* Нейроморфные чекбоксы-галочки */
+body[data-theme="coral"] input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  margin: 0;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: var(--pit) !important;
+  box-shadow: var(--in-1) !important;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background 180ms, box-shadow 180ms;
+}
+body[data-theme="coral"] input[type="checkbox"]:checked {
+  background: var(--lava) !important;
+  box-shadow: var(--in-lava) !important;
+}
+body[data-theme="coral"] input[type="checkbox"]:checked::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: #ffffff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m3.2 8.4 3.1 3.1 6.5-6.8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body[data-theme="coral"] input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+body[data-theme="coral"] .sources-toggle {
+  display: inline-flex; align-items: center; gap: 9px; padding: 6px 12px; border-radius: 12px; background: var(--slab); box-shadow: var(--out-1); color: var(--ink); font-size: 13px; cursor: pointer;
+}
+
+/* Нейроморфные ползунки (кроме скрытой шкалы film-meter-input) */
+body[data-theme="coral"] input[type="range"]:not(.film-meter-input) {
+  appearance: none; -webkit-appearance: none; height: 8px; border-radius: 4px; background: var(--pit); box-shadow: var(--in-1); cursor: pointer;
+}
+body[data-theme="coral"] input[type="range"]:not(.film-meter-input)::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 18px; height: 18px; border-radius: 6px; background: var(--lava); box-shadow: var(--in-lava); border: 0;
+}
+
+/* Общие лунки для групп кнопок (вид сетка/список, вкладки настроек, сегменты) */
+body[data-theme="coral"] :is(.view-mode-switch, .settings-tabs, .person-seg) {
+  gap: 5px; padding: 5px; border: 0; border-radius: 14px; background: var(--pit); box-shadow: var(--in-1); align-items: center;
+}
+body[data-theme="coral"]:is(body) :is(main, dialog) :is(.view-mode-switch, .settings-tabs, .person-seg) button:not([aria-pressed="true"], [aria-selected="true"], .active, #x, #y) {
+  background: none !important; box-shadow: none !important; border-radius: 10px !important;
+}
+
+/* Нажатие: жидкая лава */
+.coral-run { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.coral-run::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--in-1); }
+.coral-run > i { position: absolute; inset: 0 -26px 0 0; background: var(--lava); -webkit-mask: linear-gradient(#000 0 0) left / calc(100% - 25px) 100% no-repeat, var(--wave) right / 26px 100% no-repeat; }
+.coral-run.is-dark > i { background: var(--pit); }
+.coral-run.is-back > i { inset: 0 0 0 -26px; scale: -1 1; }
+.coral-pour { position: relative; isolation: isolate; animation: coralInk 600ms ease both !important; }
+.coral-pour > :is(svg, span:not(.coral-run), b, small, strong) { animation: coralFade 600ms ease both !important; }
+@keyframes coralInk { 0%, 100% { text-shadow: 0 0 0 transparent; } 22%, 62% { color: transparent; text-shadow: 0 0 10px rgba(255, 255, 255, 0.5); } }
+@keyframes coralFade { 22%, 62% { opacity: 0.15; filter: blur(5px); } }
+
+/* Внешние плиты — мягко приподнятые прямоугольники */
+body[data-theme="coral"] main .panel, body[data-theme="coral"] .sweep-bar {
+  border: 0; border-radius: var(--radius-panel); background: var(--slab); box-shadow: var(--out-1); color: var(--ink);
+}
+body[data-theme="coral"] :is(.actor-chip, .genre-chip, .overview-metric, .taste-metric-card, .film-rating, .film-honor, .film-genre-chip, .film-ep-row, .release-row, .chip-preset-btn, .source-row) {
+  border: 0 !important; border-radius: 12px !important; background: var(--pit) !important; box-shadow: var(--in-1) !important; color: var(--ink) !important;
+}
+body[data-theme="coral"] .kp-card {
+  border: 0 !important; border-radius: var(--radius-panel) !important; background: var(--slab) !important; box-shadow: var(--out-1) !important; color: var(--ink) !important;
+}
+body[data-theme="coral"] :is(.actor-chip, .genre-chip, .film-genre-chip, .chip-preset-btn, .film-honor) {
+  display: inline-flex; align-items: center; line-height: 1.15;
+}
+body[data-theme="coral"]:is(body) :is(main, dialog) :is(.chip-crown, .chip-remove, .film-meter-clear):not([aria-pressed="true"], #x, #y) {
+  background: none !important; box-shadow: none !important;
+}
+body[data-theme="coral"] .film-row {
+  border: 0;
+  border-radius: 16px;
+  background: var(--slab);
+  box-shadow: var(--out-1);
+  color: var(--ink);
+  overflow: hidden;
+  transition: background 180ms, box-shadow 180ms;
+}
+body[data-theme="coral"] .film-row:hover { background: var(--pit); box-shadow: var(--in-1); }
+body[data-theme="coral"] main .film-row .film-row-act:not([aria-pressed="true"]) {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 10px !important;
+  color: var(--muted) !important;
+}
+body[data-theme="coral"] main .film-row .film-row-act:not([aria-pressed="true"]):is(:hover, :focus-visible) {
+  background: var(--slab) !important;
+  box-shadow: var(--out-1) !important;
+  color: var(--coral-hover-ink) !important;
+}
+body[data-theme="coral"] main .film-row .film-row-act {
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  min-height: 38px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  flex: none;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+body[data-theme="coral"] :is(.taste-dist-seg, .taste-metric-dot).seg-ready { background: #ff5921; }
+body[data-theme="coral"] :is(.taste-dist-seg, .taste-metric-dot).seg-review { background: #ff8f61; }
+body[data-theme="coral"] :is(.taste-dist-seg, .taste-metric-dot).seg-watched { background: #ffc4ab; }
+body[data-theme="coral"] :is(.taste-dist-seg, .taste-metric-dot).seg-reject { background: var(--coral-dot-off); }
+body[data-theme="coral"] .taste-dist-bar { border: 0; border-radius: 10px; background: var(--pit); box-shadow: var(--in-1); }
+body[data-theme="coral"] .svc-mark { border-radius: 7px; background: var(--pit); box-shadow: var(--in-1); color: var(--accentDeep); }
+body[data-theme="coral"] .svc-mark.is-rt { background: #ff5921; color: #fff; }
+body[data-theme="coral"] .svc-mark.is-rt::before { background: #ffc4ab; }
+
+/* ── ГЛАВНЫЙ КАДР (HERO) — полностью без белого текста в светлом Liquid ── */
+body[data-theme="coral"] .cinema-hero,
+body[data-theme="coral"] .cinema-hero:has(.hero-backdrop) {
+  --ink: #eef1f6; --text: #cfd4dd; --muted: #98a0ad;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 46%);
+  align-items: stretch;
+  gap: 28px;
+  min-height: 416px;
+  padding: 24px 24px 24px 30px;
+  border: 0;
+  border-radius: var(--radius-panel) !important;
+  background: var(--slab) !important;
+  box-shadow: var(--out-1);
+  color: var(--ink) !important;
+  overflow: visible;
+}
+body[data-theme="coral"][data-coral-mode="light"] .cinema-hero,
+body[data-theme="coral"][data-coral-mode="light"] .cinema-hero:has(.hero-backdrop) {
+  --ink: #151b18; --text: #2f3a34; --muted: #56635c; --accentDeep: #c93d0d; --ok: #b8370b;
+}
+body[data-theme="coral"][data-coral-mode="light"] .cinema-hero :is(.hero-mark b, .hero-year-pill, .hero-copy h2) { color: #151b18 !important; }
+body[data-theme="coral"][data-coral-mode="light"] .cinema-hero :is(.hero-meta, .hero-genres, .hero-synopsis) { color: #2f3a34 !important; }
+body[data-theme="coral"] .cinema-hero[hidden] { display: none; }
+body[data-theme="coral"] .cinema-hero :is(.hero-backdrop, .hero-visual) { display: none !important; }
+body[data-theme="coral"] .cinema-hero::after, body[data-theme="coral"] .cinema-hero:has(.hero-backdrop)::after { display: none; }
+body[data-theme="coral"] .hero-copy { grid-column: 1; grid-row: 1; align-self: center; max-width: none; padding: 8px 0; }
+body[data-theme="coral"] .hero-copy h2 { font-size: clamp(30px, 3vw, 46px); font-weight: 700; letter-spacing: -0.035em; line-height: 1.04; color: var(--ink) !important; }
+body[data-theme="coral"] .hero-copy p,
+body[data-theme="coral"] .hero-meta,
+body[data-theme="coral"] .hero-synopsis,
+body[data-theme="coral"] .hero-people { color: var(--text) !important; }
+body[data-theme="coral"] .hero-eyebrow,
+body[data-theme="coral"] .hero-fav-banner,
+body[data-theme="coral"] .hero-fresh-banner,
+body[data-theme="coral"] .hero-people b { color: var(--accentDeep) !important; background: none; }
+body[data-theme="coral"] :is(.hero-score-pill, .hero-quality-pill) {
+  border: 0 !important; border-radius: 10px !important; background: var(--pit) !important; box-shadow: var(--in-1) !important; color: var(--ink) !important;
+  display: inline-flex; align-items: center; gap: 6px; line-height: 1;
+}
+body[data-theme="coral"] .hero-score-pill.is-imdb { color: var(--ink) !important; }
+body[data-theme="coral"] .hero-score-pill.is-rt { color: var(--accentDeep) !important; }
+body[data-theme="coral"] .hero-quality-pill.is-cam { color: var(--danger) !important; }
+body[data-theme="coral"] .cinema-hero * { text-shadow: none; }
+body[data-theme="coral"] :is(.hero-fav-banner, .hero-fresh-banner, .hero-live-dot, .notif-bell-badge) { box-shadow: none !important; animation: none !important; }
+body[data-theme="coral"] .cinema-hero .hero-dots .hero-dot {
+  background-color: var(--coral-dot-off) !important;
+  border-radius: 4px !important;
+  opacity: 1 !important;
+}
+body[data-theme="coral"] .cinema-hero .hero-dots .hero-dot[aria-current="true"] {
+  background-color: var(--accent) !important;
+  border-radius: 4px !important;
+}
+body[data-theme="coral"] .hero-counter { color: var(--muted) !important; opacity: 1; font-variant-numeric: tabular-nums; display: inline-flex; align-items: center; line-height: 1; }
+body[data-theme="coral"] .coral-well {
+  grid-column: 2; grid-row: 1; position: relative; min-height: 368px; border-radius: 20px; background: var(--pit); box-shadow: var(--in-2); overflow: hidden; cursor: pointer;
+}
+.coral-well canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.coral-well::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--in-2); pointer-events: none; }
+body:not([data-theme="coral"]) .coral-well { display: none; }
+
+/* ── ОБЛОЖКИ: аккуратные скруглённые прямоугольники 18px, без скачков/сжатия ── */
+body[data-theme="coral"] .taste-list[data-layout="grid"] { gap: 28px 20px; }
+body[data-theme="coral"] :is(.media-cover, .family-pic, .history-cover, .person-cover, .film-still-thumb, .resume-card) {
+  border: 0 !important; border-radius: 18px !important; background: var(--pit) !important; box-shadow: var(--out-1) !important;
+  transform: none !important; opacity: 1 !important; transition: box-shadow 220ms ease, transform 220ms ease !important;
+}
+body[data-theme="coral"] :is(.taste-card:hover .media-cover, .taste-card:focus-within .media-cover, .family-pick:hover .family-pic, .history-poster-card:hover .history-cover, .person-cover:hover) {
+  box-shadow: var(--in-2) !important;
+  transform: scale(0.985) !important;
+}
+body[data-theme="coral"] :is(.taste-card:hover .media-cover, .taste-card:focus-within .media-cover, .family-pick:hover .family-pic, .history-poster-card:hover .history-cover, .person-cover:hover)::before {
+  box-shadow: var(--in-2) !important;
+}
+body[data-theme="coral"] :is(.media-cover .real-poster, .family-pic img, .history-cover img, .person-cover img) {
+  border-radius: 18px; transform: none !important; transition: none !important;
+}
+body[data-theme="coral"] :is(.media-cover, .family-pic, .history-cover, .person-cover)::before {
+  content: ""; position: absolute; inset: 0; z-index: 3; border: 0; border-radius: inherit; background: none; box-shadow: var(--coral-cover-bevel); pointer-events: none;
+}
+body[data-theme="coral"] .media-cover::after { display: none !important; }
+body[data-theme="coral"] :is(.cover-rating-stack, .cover-quality-badge, .cover-ready-badge, .cover-honor, .local-frame-note, .cover-audio-ru-badge, .family-pic b) {
+  border: 0 !important; border-radius: 7px !important; background: rgba(20, 24, 30, 0.88) !important; color: #ffb394 !important; box-shadow: none !important; backdrop-filter: blur(6px);
+}
+body[data-theme="coral"] .cover-rating-stack .cover-score-badge { background: none !important; color: #ffffff !important; border-radius: 5px !important; }
+body[data-theme="coral"] .cover-rating-stack .cover-score-badge i { color: #ff9468 !important; }
+body[data-theme="coral"] .cover-rating-stack .cover-score-badge.is-rt { color: #ffb394 !important; }
+body[data-theme="coral"] .cover-fresh-badge {
+  border: 0 !important; border-radius: 7px !important; background: var(--lava) !important; color: #ffffff !important; box-shadow: var(--in-lava) !important;
+}
+/* Безопасный отступ заглушки без постера — ФИЛЬМ · 2026 не залезает под бейджи */
+body[data-theme="coral"] .media-cover:not(:has(.real-poster)) {
+  padding-top: 74px !important;
+}
+body[data-theme="coral"] .media-cover .cover-kicker { margin-top: 6px; }
+body[data-theme="coral"][data-coral-mode="light"] .media-cover .cover-title,
+body[data-theme="coral"][data-coral-mode="light"] .media-cover .cover-meta,
+body[data-theme="coral"][data-coral-mode="light"] .media-cover .poster-fallback,
+body[data-theme="coral"][data-coral-mode="light"] .film-art .poster-fallback,
+body[data-theme="coral"][data-coral-mode="light"] .family-pic { color: var(--ink) !important; }
+body[data-theme="coral"][data-coral-mode="light"] .film-art .cover-kicker,
+body[data-theme="coral"][data-coral-mode="light"] .media-cover .cover-kicker { color: var(--muted) !important; }
+
+/* Кнопки на обложке */
+body[data-theme="coral"] .taste-list[data-layout="grid"] .taste-card .cover-hover-actions {
+  left: 12px; right: 12px; bottom: 12px; padding: 8px; gap: 7px; border-radius: 14px; background: var(--coral-overlay); box-shadow: var(--out-1); backdrop-filter: blur(12px); transform: none; transition: opacity 180ms;
+}
+body[data-theme="coral"] .taste-list[data-layout="grid"] .cover-hover-actions button { translate: none; transition: color 160ms !important; }
+body[data-theme="coral"] .taste-list[data-layout="grid"] .cover-hover-actions .cover-watch-btn { min-height: 38px; border-radius: 10px !important; }
+body[data-theme="coral"] .cover-hover-actions :is(.cover-mini-btn, .cover-fav-btn) { height: 36px !important; min-height: 36px !important; border-radius: 10px !important; font-size: 0 !important; }
+body[data-theme="coral"] .cover-hover-actions :is(.cover-mini-btn, .cover-fav-btn)::before { content: ""; width: 17px; height: 17px; background: currentColor; -webkit-mask: var(--ico) center / contain no-repeat; }
+body[data-theme="coral"] .cover-hover-actions .cover-mini-btn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+body[data-theme="coral"] .cover-hover-actions .cover-mini-btn + .cover-mini-btn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E"); }
+body[data-theme="coral"] .cover-hover-actions .cover-fav-btn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E"); }
+body[data-theme="coral"] .cover-hover-actions .cover-fav-btn[aria-pressed="true"] { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E"); }
+
+/* ── КАРТОЧКА ФИЛЬМА, ЧЕЛОВЕКА И ОКНО ПОДТВЕРЖДЕНИЯ ── */
+body[data-theme="coral"] :is(.film-screen, .person-screen, .trailer-box, .stream-confirm) {
+  border: 0; border-radius: 22px; background: var(--bg); color: var(--ink); box-shadow: var(--coral-dialog-shadow);
+}
+body[data-theme="coral"] .film-backdrop { display: none; }
+body[data-theme="coral"] :is(.film-art, .person-photo) { position: relative; border: 0; border-radius: 18px; overflow: hidden; box-shadow: var(--out-1); background: var(--pit); }
+body[data-theme="coral"] :is(.film-art, .person-photo)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--coral-cover-bevel); pointer-events: none; }
+body[data-theme="coral"] .film-year-badge { padding: 0; border: 0; background: none; color: var(--accentDeep); font-weight: 600; }
+body[data-theme="coral"] :is(.film-close, .person-close) { width: 42px !important; min-width: 42px; height: 42px !important; min-height: 42px; padding: 0 !important; border-radius: 12px !important; }
+body[data-theme="coral"] :is(.film-close, .person-close) svg { width: 19px; height: 19px; stroke-width: 1.8; }
+body[data-theme="coral"] .film-play { border-radius: 14px !important; min-height: 52px !important; }
+body[data-theme="coral"] .film-actions button:not(.film-play) { min-height: 44px; }
+body[data-theme="coral"] .film-actions button:not(.film-play) svg { color: var(--accentDeep); }
+body[data-theme="coral"] .film-actions button[aria-pressed="true"] svg { color: #fff !important; }
+body[data-theme="coral"] .film-rating strong,
+body[data-theme="coral"] .film-rating.is-kp strong,
+body[data-theme="coral"] .film-rating.is-imdb strong,
+body[data-theme="coral"] .film-rating.is-rt strong,
+body[data-theme="coral"] .film-rating.is-mc strong { color: var(--ink) !important; }
+body[data-theme="coral"] .film-rating-meter { --eq-low: #b85b3f; --eq-from: #ff5921; --eq-to: #ff9a73; --meter-color: #ff5921 !important; }
+body[data-theme="coral"] .film-meter-stage { padding: 14px 18px 12px; border-radius: 18px; background: var(--pit); box-shadow: var(--in-2); }
+body[data-theme="coral"] .film-rating-meter :is(.film-meter-verdict, .film-meter-score) { color: var(--accentDeep) !important; }
+body[data-theme="coral"] .eq-nums .film-meter-num { border-radius: 8px; scale: none; color: var(--muted); }
+body[data-theme="coral"] .eq-nums .film-meter-num.is-peak { background: var(--lava); box-shadow: var(--in-lava); color: #ffffff !important; }
+body[data-theme="coral"] .taste-card-meta, body[data-theme="coral"] .taste-card strong, body[data-theme="coral"] .film-title { color: var(--ink) !important; }
+
+/* Исправление белых бейджей на светлом фоне */
+body[data-theme="coral"][data-coral-mode="light"] :is(.genre-chip.is-low, .release-badge, .release-badge.release-audio-ukr, .sources-badge, .film-open) {
+  color: var(--ink) !important;
+}
+body[data-theme="coral"][data-coral-mode="light"] .genre-chip.is-low { color: #b52c0c !important; }
+body[data-theme="coral"][data-coral-mode="light"] .sources-badge[data-state="ok"] {
+  color: #166534 !important;
+  border: 1px solid rgba(22, 101, 52, 0.35) !important;
+  background: rgba(22, 163, 74, 0.10) !important;
+  border-radius: 10px !important;
+}
+body[data-theme="coral"][data-coral-mode="light"] .sources-badge[data-state="warn"] {
+  color: #a9320a !important;
+  border: 1px solid rgba(204, 61, 14, 0.32) !important;
+  background: rgba(240, 90, 40, 0.08) !important;
+  border-radius: 10px !important;
+}
+body[data-theme="coral"][data-coral-mode="light"] .film-trash-btn:hover { color: #b52c0c !important; }
+
+/* Актёры */
+body[data-theme="coral"] .film-cast-row { position: relative; isolation: isolate; }
+body[data-theme="coral"] .film-face, body[data-theme="coral"] .film-face:hover { position: relative; z-index: 1; overflow: visible; border-radius: 0; background: none !important; box-shadow: none !important; }
+body[data-theme="coral"] .film-face-pic { position: relative; border-radius: 14px !important; box-shadow: var(--out-1) !important; background: var(--pit); }
+body[data-theme="coral"] .film-face-pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--coral-cover-bevel); }
+body[data-theme="coral"] .film-person:is(.is-fav, .is-top) .film-face-pic::before { content: ""; position: absolute; right: 6px; bottom: 6px; z-index: 1; width: 11px; height: 11px; border-radius: 4px; background: #ff5921; box-shadow: inset 1px 2px 3px rgba(112, 24, 2, 0.55); }
+body[data-theme="coral"] .film-person.is-top .film-face-pic::before { width: 15px; height: 15px; }
+.coral-flow { position: absolute; inset: -30px; z-index: 0; filter: url(#coral-lava); pointer-events: none; opacity: 0; transition: opacity 200ms; }
+.coral-flow.is-on { opacity: 1; }
+.coral-flow i { position: absolute; left: 0; top: 0; border-radius: 16px; background: linear-gradient(155deg, #ff8f61, #ff5921); transition: transform 420ms cubic-bezier(0.34, 1.35, 0.5, 1), width 300ms, height 300ms; }
+.coral-flow i + i { border-radius: 50%; transition-duration: 780ms; transition-timing-function: cubic-bezier(0.3, 1, 0.4, 1); }
+
+/* Фильмография */
+body[data-theme="coral"] .person-scale { border-radius: 20px; background: var(--slab); box-shadow: var(--out-1); }
+body[data-theme="coral"] .person-bar-year::before { content: ""; position: absolute; inset: 0 3px 22px; border-radius: 8px; background: var(--pit); box-shadow: var(--in-1); }
+body[data-theme="coral"] .person-bar-year > i { inset: auto 3px 22px; border-radius: 8px; background: linear-gradient(0deg, #ff5921 calc(var(--seen) * 100%), var(--coral-dot-off) 0); box-shadow: inset 2px 3px 6px rgba(9, 11, 15, 0.28); }
+body[data-theme="coral"] .person-bar-year:hover > i { transform: none; filter: none; }
+body[data-theme="coral"] .person-legend .is-new::before { background: var(--coral-dot-off); }
+body[data-theme="coral"] .person-year h3, body[data-theme="coral"] .person-year h3.is-done { border-top: 1px solid var(--coral-divider); }
+body[data-theme="coral"] :is(.person-score, .person-score.is-top, .person-mine) { border-radius: 8px; background: rgba(22, 26, 32, 0.86); color: #fff; }
+body[data-theme="coral"] .person-score.is-top { color: #ff9468; }
+body[data-theme="coral"] .taste-info-total { padding: 6px 14px; border: 0; border-radius: 10px; background: var(--pit); box-shadow: var(--in-1); color: var(--accentDeep); }
+
+/* Всплывающее и плеер */
+body[data-theme="coral"] .notif-popover { border: 0; border-radius: 20px; background: var(--slab); box-shadow: var(--coral-dialog-shadow); color: var(--ink); }
+body[data-theme="coral"] .notif-item:hover { background: var(--pit); box-shadow: var(--in-1); border-radius: 12px; }
+body[data-theme="coral"] .notif-kind { border: 0; border-radius: 8px; background: var(--pit); color: var(--accentDeep); }
+body[data-theme="coral"] .person-hover-card { border: 0; border-radius: 18px; background: var(--slab); box-shadow: var(--coral-dialog-shadow); color: var(--ink); }
+body[data-theme="coral"] .app-toast { border: 0; border-radius: 14px; background: var(--slab); box-shadow: var(--coral-dialog-shadow); color: var(--ink); }
+body[data-theme="coral"] .cinema-player .player-controls .player-play { border-radius: 12px; background: var(--lava); box-shadow: var(--in-lava); color: #fff; }
+body[data-theme="coral"] .player-loader { background: var(--bg); color: var(--ink); }
+body[data-theme="coral"] .player-loader-art { opacity: 0.12; }
+
+/* Доска собирается из капли */
+.coral-melt { position: absolute; inset: 0; z-index: 60; background: #1e222a; border-radius: inherit; overflow: hidden; pointer-events: none; }
+.coral-melt > div { position: absolute; inset: 0; filter: url(#coral-pit); }
+.coral-melt i { position: absolute; background: #14171d; }
+.coral-melt.is-light { background: #dfe4e0; }
+.coral-melt.is-light > div { filter: url(#coral-pit-light); }
+.coral-melt.is-light i { background: #d1d9d3; }
+
+/* Кастомное окно подтверждения */
+body[data-theme="coral"] .stream-confirm::backdrop { background: rgba(16, 20, 24, 0.48); backdrop-filter: blur(8px); }
+body[data-theme="coral"][data-coral-mode="light"] .stream-confirm::backdrop { background: rgba(74, 86, 78, 0.30); }
+body[data-theme="coral"] .stream-confirm { border-radius: 20px; padding: 26px 28px; }
+
+@media (max-width: 1180px) {
+  body[data-theme="coral"]:not([data-tv="on"]) .shell { grid-template-columns: 224px minmax(0, 1fr); }
+  body[data-theme="coral"]:not([data-tv="on"]) aside { padding-left: 14px; }
+  body[data-theme="coral"] .cinema-hero, body[data-theme="coral"] .cinema-hero:has(.hero-backdrop) { grid-template-columns: minmax(0, 1fr) minmax(240px, 38%); }
+}
+@media (prefers-reduced-motion: reduce) { body[data-theme="coral"] aside nav button.active::before, body[data-theme="coral"] .nav-label { animation: none !important; } }
+
+/* Загрузки и Источники */
+body[data-theme="coral"] :is(.download-card, .download-overview, .download-add) { border: 0 !important; border-radius: 18px; background: var(--pit) !important; box-shadow: var(--in-2) !important; }
+body[data-theme="coral"] :is(.download-add, .download-detail, .download-episodes) > summary { display: inline-flex; align-items: center; width: fit-content; min-height: 36px; padding: 6px 14px; }
+body[data-theme="coral"] .download-status { border: 0; border-radius: 8px; background: none; padding: 5px 12px; color: var(--ink); }
+body[data-theme="coral"] .download-info progress, body[data-theme="coral"] .download-info progress::-webkit-progress-bar { background: var(--coral-track); border-radius: 6px; }
+body[data-theme="coral"] .download-info progress { height: 6px; border-radius: 6px; }
+body[data-theme="coral"] .sources-panel .source-row { padding: 14px 16px; border-radius: 14px !important; }
+
+/* Кастомные выпадающие меню в скине Liquid (светлый и тёмный) */
+body[data-theme="coral"] .tools .stream-select-wrap { min-width: 176px; }
+body[data-theme="coral"] :is(main, dialog) .stream-select-btn {
+  min-height: 40px;
+  padding: 0 38px 0 14px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: var(--slab) !important;
+  box-shadow: var(--out-1) !important;
+  color: var(--ink) !important;
+  justify-content: flex-start !important;
+  text-align: left;
+  cursor: pointer;
+}
+body[data-theme="coral"] :is(main, dialog) .stream-select-btn::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%) rotate(0deg);
+  background: var(--coral-chevron) center / contain no-repeat;
+  transition: transform 180ms ease;
+  pointer-events: none;
+}
+body[data-theme="coral"] :is(main, dialog) .stream-select-btn[aria-expanded="true"] {
+  background: var(--pit) !important;
+  box-shadow: var(--in-1) !important;
+  color: var(--coral-hover-ink) !important;
+}
+body[data-theme="coral"] :is(main, dialog) .stream-select-btn[aria-expanded="true"]::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+body[data-theme="coral"] .stream-select-menu {
+  padding: 7px;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: var(--slab) !important;
+  box-shadow: var(--coral-dialog-shadow) !important;
+  color: var(--ink) !important;
+}
+body[data-theme="coral"] .stream-select-menu .stream-select-option {
+  border: 0 !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  justify-content: flex-start !important;
+  transition: background 140ms, box-shadow 140ms, color 140ms !important;
+}
+body[data-theme="coral"] .stream-select-menu .stream-select-option:is(:hover, .is-focused) {
+  background: var(--pit) !important;
+  box-shadow: var(--in-1) !important;
+  color: var(--coral-hover-ink) !important;
+}
+body[data-theme="coral"] .stream-select-menu .stream-select-option[aria-selected="true"] {
+  background: var(--lava) !important;
+  box-shadow: var(--in-lava) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+}

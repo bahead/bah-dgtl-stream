@@ -1,0 +1,12 @@
+dist/
+node_modules/
+bin/torrserver/*.exe
+bin/torrserver/TorrServer-darwin-*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
+*.env
+.env*
+.DS_Store
+Thumbs.db

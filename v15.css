@@ -1,0 +1,356 @@
+/* v15 — карточка фильма, люди, золотой фонд, цвет действий. Подключён после fx.css; раскладки скинов — в skins.css. */
+:root { --c-no: #f0616d; --c-seen: #4cc98a; --c-fav: #58a6ff; --c-trailer: #ff9a4a; --crown: #ffd15c; }
+body[data-theme="light"] { --c-no: #c9323f; --c-seen: #126b40; --c-fav: #1552a8; --c-trailer: #c75a10; --crown: #b8820a; }
+body[data-theme="cyber"] { --c-no: #ff5c8a; --c-seen: #3df0b0; --c-fav: #4cc9ff; --c-trailer: #c08bff; }
+body[data-theme="fog"] { --c-no: #ff7a5c; --c-seen: #62d39a; --c-fav: #7fb2ff; --c-trailer: #ffb35c; }
+
+/* Знак и надпись: верх «BAH.DGTL» и низ «STREAM» стоят на краях плашки, ширина строк одна */
+/* Логотип: знак главный (46), текстовый блок тише и ниже (около 32), стоит по центру знака.
+   Зазор между строками 6 меньше зазора до знака 12; «BAH.DGTL» по ширине надписи. */
+body:not([data-tv="on"]) .brand { gap: 12px; align-items: center; height: 46px; }
+.brand-mark { width: 46px; height: 46px; }
+.brand-mark svg { width: 84%; height: 84%; }
+body:not([data-tv="on"]) .brand-copy { display: grid; align-content: center; width: max-content; height: auto; gap: 6px; letter-spacing: 0; line-height: 1; }
+.brand-copy small i { font-style: normal; }
+.brand-copy small, .brand small { order: -1; display: flex; justify-content: space-between; margin: 0; padding: 0 0.8px 0 0.2px; font-size: 9.6px; font-weight: 600; letter-spacing: 0; line-height: 7px; color: var(--mark-text, var(--accent)); }
+.brand-copy b { display: block; line-height: 0; color: var(--ink); }
+.brand-copy b svg { display: block; overflow: visible; fill: currentColor; fill-rule: evenodd; }
+.brand-copy b path { transform-box: fill-box; transform-origin: 50% 100%; }
+/* У каждой надписи своё движение: наведение, нажатие и смена темы */
+.brand:is(:hover, .is-tap) .wm-wave path { animation: wmWave 640ms calc(var(--i) * 48ms) var(--bounce) both; }
+.brand:is(:hover, .is-tap) .wm-build path { animation: wmBuild 760ms calc(var(--i) * 42ms) var(--bounce) both; }
+.brand:is(:hover, .is-tap) .wm-slide path { animation: wmBuild 720ms calc(var(--i) * 60ms) var(--bounce) both; }
+.brand:is(:hover, .is-tap) .wm-echo path { animation: wmEcho 1500ms calc(var(--i) * 90ms) cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+.brand:is(:hover, .is-tap) .wm-jelly path { animation: wmJelly 900ms var(--bounce) both; }
+@keyframes wmJelly { 0% { transform: none; } 22% { transform: scale(0.9, 1.16); } 46% { transform: scale(1.06, 0.88); } 70% { transform: scale(0.98, 1.05); } 100% { transform: none; } }
+@keyframes wmWave { 0% { transform: none; } 35% { transform: translate(var(--x), var(--y)) scaleY(1.12); } 100% { transform: none; } }
+@keyframes wmBuild { 0% { transform: none; opacity: 1; } 30% { transform: translate(var(--x), var(--y)); opacity: 0.35; } 100% { transform: none; opacity: 1; } }
+@keyframes wmEcho { 0%, 100% { transform: none; opacity: 1; } 50% { transform: translateY(var(--y)); opacity: var(--o, 0.55); } }
+@media (prefers-reduced-motion: reduce) { .brand * { animation: none !important; } }
+
+/* Шапка карточки: дорожка назад */
+.film-crumb, .person-crumb { display: flex; gap: 8px; min-width: 0; }
+.film-back, .film-home { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: 320px; padding: 0 14px 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--well); color: var(--ink); font-size: 14px; font-weight: 600; }
+.film-back svg { flex: none; width: 18px; height: 18px; transition: translate 460ms var(--bounce); }
+.film-back.fx-on svg { translate: -4px 0; }
+.film-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.film-home { padding: 0 14px; color: var(--muted); font-weight: 500; }
+.film-screen { max-width: min(1040px, calc(100vw - 48px)); width: 1040px; }
+.film-title-row { align-items: center; }
+
+/* Корона золотого фонда */
+.gold-crown { flex: none; width: 1em; height: 1em; color: var(--crown); vertical-align: -0.1em; }
+.gold-crown.is-title { width: 34px; height: 34px; animation: crownDrop 900ms 160ms var(--bounce) both; }
+@keyframes crownDrop { from { opacity: 0; transform: translateY(-22px) rotate(-18deg); } }
+.cover-crown, .cover-mine, .gold-crown.is-cover, .person-mine { position: absolute; z-index: 4; }
+.cover-crown { right: 10px; bottom: 10px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: rgba(9, 10, 15, 0.86); font-size: 22px; line-height: 1; }
+.cover-mine { right: 10px; bottom: 10px; display: grid; place-items: center; min-width: 34px; height: 34px; border-radius: 8px; background: rgba(9, 10, 15, 0.86); color: #fff; font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.taste-card:hover .cover-crown, .taste-card:hover .cover-mine, .taste-card:focus-within .cover-crown, .taste-card:focus-within .cover-mine { opacity: 0; }
+.cover-crown, .cover-mine { transition: opacity 160ms; }
+.taste-list[data-layout="grid"] .taste-card.is-gold .media-cover, .history-poster-grid.is-gold .media-cover { border-color: color-mix(in srgb, var(--crown) 75%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--crown) 45%, transparent); }
+.film-row-main strong .gold-crown { margin-right: 7px; font-size: 18px; }
+.row-mine { display: inline-grid; place-items: center; min-width: 22px; height: 20px; margin-left: 8px; border-radius: 5px; background: var(--well); color: var(--ink); font-size: 12px; font-style: normal; font-weight: 700; }
+.history-step { display: flex; align-items: center; gap: 10px; margin: 32px 0 14px; font-size: 20px; line-height: 1.1; color: var(--ink); }
+.history-step b { color: var(--muted); font-weight: 300; }
+.history-step.is-gold { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+.history-step .gold-crown { width: 30px; height: 30px; }
+.history-more { display: block; min-height: 44px; margin: 24px auto 0; padding: 0 24px; }
+
+/* Награда: победа золотом, номинация контуром */
+.cover-honor.is-nom { background: rgba(9, 10, 15, 0.86); color: #f3dfae; }
+.film-honor.is-nom { color: var(--text); }
+.film-honor.is-nom .honor-mark { opacity: 0.6; }
+.film-honor.is-nom b { color: var(--muted); font-weight: 500; }
+ul.film-honor-list { display: grid; gap: 6px; padding: 0; list-style: none; }
+ul.film-honor-list[hidden] { display: none; }
+.film-honor-list li { animation: honorIn 320ms var(--out) both; }
+.film-honor-list li.is-win { color: var(--gold); }
+
+/* Отличное качество с русским звуком */
+.taste-list[data-layout="grid"] .cover-quality-badge.is-super { position: relative; overflow: hidden; background: linear-gradient(120deg, #1f9d6b, #35c98d); color: #04150d; font-weight: 800; }
+.cover-quality-badge.is-super::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%); transform: translateX(-120%); }
+.taste-card:hover .cover-quality-badge.is-super::after { transform: translateX(120%); transition: transform 700ms var(--out); }
+
+/* Описание, твои люди */
+.film-description { max-width: 68ch; margin: 0 0 16px; }
+.film-description.is-loading { color: var(--muted); animation: breathe 1.2s ease-in-out infinite alternate; }
+.film-description.is-empty { color: var(--muted); }
+@keyframes breathe { to { opacity: 0.45; } }
+.film-people-match { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 20px; }
+.film-people-match > span { margin: 0 4px 0 0; color: var(--accentDeep); font-size: 14px; font-weight: 700; }
+.film-mine { min-height: 34px; padding: 0 14px; border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent); border-radius: 8px; background-color: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--ink); font-size: 14px; font-weight: 600; }
+.hero-people b { color: var(--accentDeep); }
+
+/* Действия: у каждого свой цвет, в покое значок, при наведении вся кнопка */
+.film-actions-slot { display: grid; gap: 12px; margin: 4px 0 8px; }
+.film-actions-slot .film-state { margin: 0; order: 2; font-size: 13px; }
+.film-actions button { --c: var(--accent); }
+.film-actions button.film-trailer-btn { --c: var(--c-trailer); }
+.film-actions button.film-fav { --c: var(--c-fav); }
+.film-actions button.film-watched-btn { --c: var(--c-seen); }
+.film-actions button.film-dismiss-btn { --c: var(--c-no); }
+.film-actions button:not(.film-play) { border: 1px solid color-mix(in srgb, var(--c) 34%, var(--line)); background-color: color-mix(in srgb, var(--c) 8%, var(--well)); color: var(--ink); font-size: 14px; font-weight: 600; }
+.film-actions button:not(.film-play) svg { color: var(--c); }
+.film-actions button:not(.film-play).fx-on { border-color: var(--c); background-color: color-mix(in srgb, var(--c) 24%, var(--well)); background-image: radial-gradient(circle 90px at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--c) 46%, transparent), transparent 72%); }
+.film-actions button:not(.film-play)[aria-pressed="true"] { border-color: var(--c); background-color: color-mix(in srgb, var(--c) 30%, var(--well)); color: var(--ink); }
+.cover-hover-actions .cover-mini-btn:nth-of-type(2).fx-on { background-color: var(--c-seen); color: #06140d; }
+.cover-hover-actions .cover-mini-btn:nth-of-type(3).fx-on { background-color: var(--c-no); color: #fff; }
+.cover-hover-actions .cover-fav-btn.fx-on, .cover-hover-actions .cover-fav-btn[aria-pressed="true"] { background-color: var(--c-fav); color: #06101f; }
+
+/* Люди: маленькие плитки сеткой, без прокрутки вбок */
+.film-cast { display: grid; gap: 20px; margin: 28px 0 24px; padding: 0; overflow: visible; -webkit-mask: none; }
+.film-cast-group { display: grid; gap: 12px; min-width: 0; }
+.film-cast-group h4, .film-stills-wrap h4, .film-seasons-title-group h4 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.film-cast-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 16px 12px; }
+.film-person { flex: none; min-width: 0; }
+.film-face { justify-items: start; gap: 3px; }
+.film-face-pic { width: 64px; height: 76px; margin-bottom: 5px; border-radius: 10px; font-size: 20px; letter-spacing: 0.02em; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 24%, var(--well)), var(--well)); color: var(--ink); }
+.film-face:hover .film-face-pic { translate: 0 -3px; rotate: none; box-shadow: 0 0 0 2px var(--accent); }
+.film-face strong { font-size: 12.5px; line-height: 1.25; }
+.film-face small { font-size: 11.5px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.film-person.is-fav .film-face-pic { box-shadow: 0 0 0 2px var(--accent); }
+.film-person.is-fav .film-face strong { color: var(--accentDeep); }
+.film-person-skeleton { height: 76px; width: 64px; border-radius: 10px; background: var(--well); animation: breathe 900ms ease-in-out infinite alternate; }
+.film-cast-more { justify-self: start; min-height: 38px; padding: 0 16px; font-size: 14px; }
+/* Плитка вырастает на своём месте и целиком накрывает старую подпись */
+.person-hover-card { position: fixed; inset: auto; width: 188px; margin: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--accent) 60%, var(--line)); border-radius: 16px; background: var(--raised, var(--surface)); color: var(--ink); box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55); overflow: visible; display: block; animation: growCard 420ms var(--bounce); }
+@keyframes growCard { from { opacity: 0; transform: scale(0.42); } }
+.person-hover-open { display: grid; gap: 10px; width: 100%; min-height: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; white-space: normal; }
+.person-hover-open.person-hover-open { --up: 1; --tx: 0px !important; --ty: 0px !important; background-image: none; }
+.person-hover-pic { display: grid; place-items: center; width: 100%; height: 206px; border-radius: 8px; overflow: hidden; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 34%, var(--well)), var(--well)); font-size: 44px; font-weight: 300; }
+.person-hover-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; border-radius: 0; }
+.person-hover-meta { display: grid; gap: 4px; padding: 0 4px 4px; }
+.person-hover-meta strong { font-size: 16px; line-height: 1.2; font-weight: 700; }
+.person-hover-meta small { font-size: 13px; line-height: 1.35; color: var(--muted); font-weight: 400; }
+.person-hover-meta em { font-size: 13px; font-style: normal; color: var(--accentDeep); font-weight: 600; }
+.person-hover-card .film-person-fav { position: absolute; top: 18px; left: auto; right: 18px; width: 34px; height: 34px; min-height: 34px; opacity: 1; transform: none; }
+.person-hover-card .film-person-fav svg { width: 18px; height: 18px; }
+.person-hover-card .film-person-fav[aria-pressed="true"] { background: var(--accent); color: var(--primary-ink, #111); }
+
+/* Кадры: сетка, листание половинами окна. Кнопка больше не прыгает при нажатии */
+.film-stills-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; overflow: visible; padding: 0; }
+.film-still-thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 10px; }
+.film-stills-wrap { display: grid; gap: 12px; }
+.film-stills-wrap[hidden] { display: none; }
+.film-lightbox-nav { top: calc(50% - 32px); width: 64px; height: 64px; min-width: 64px; min-height: 64px; transform: none; font-size: 34px; border-radius: 12px; }
+.film-lightbox-nav:hover, .film-lightbox-close:hover { transform: none; }
+.film-lightbox-close { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+.film-still-lightbox.is-album .film-lightbox-frame, .film-still-lightbox.is-album .film-lightbox-img { cursor: pointer; }
+.film-lightbox-img { -webkit-user-drag: none; user-select: none; }
+
+/* Сезоны и серии */
+.film-seasons-box { margin: 28px 0 0; padding: 20px; gap: 16px; border-radius: 14px; }
+.film-season-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.film-season-tab { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; }
+.film-season-tab.is-selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--ink); }
+.film-season-tab.is-watched svg.ui-ico { color: var(--c-seen); }
+.season-tab-score { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 6px; background: var(--well); font-size: 12px; }
+.film-season-score { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 4px 0 6px; font-size: 14px; color: var(--muted); }
+.film-season-score b { color: var(--ink); }
+.film-season-score .gold-crown { width: 26px; height: 26px; }
+.film-season-stars { display: flex; gap: 4px; }
+.film-season-star { width: 34px; height: 34px; min-height: 34px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background-color: var(--surface); color: var(--muted); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.film-season-star.is-on { border-color: transparent; background-color: color-mix(in srgb, var(--meter-color) 62%, var(--surface)); color: var(--ink); }
+.film-season-star.fx-on { background-image: none; background-color: var(--meter-color); color: #0b0c10; --up: 1.18; }
+.film-season-stars:hover .film-season-star:has(~ .film-season-star.fx-on) { border-color: var(--accent); color: var(--ink); --up: 1.06; }
+.film-episodes-list { display: grid; gap: 0; max-height: none; overflow: visible; }
+.film-ep-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; min-height: 58px; padding: 8px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; }
+.film-ep-row.is-watched .film-ep-info { opacity: 0.55; }
+.film-ep-title-line { display: flex; align-items: baseline; gap: 10px; }
+.film-ep-code { padding: 0; border: 0; background: none; color: var(--accentDeep); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.film-ep-title-line strong { font-size: 15px; font-weight: 600; }
+.film-ep-info small { font-size: 13px; color: var(--muted); }
+.film-ep-acts { display: flex; gap: 8px; }
+.film-ep-play, .film-ep-check { min-height: 40px; border-radius: 10px; }
+.film-ep-check { width: 40px; padding: 0; display: grid; place-items: center; }
+.film-ep-check.is-watched { border-color: var(--c-seen); background-color: color-mix(in srgb, var(--c-seen) 26%, transparent); color: var(--c-seen); }
+
+/* Раскрывающиеся блоки: озвучки и «Ещё» — одна форма со стрелкой */
+.film-alt-releases, .film-more { margin: 20px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--well); overflow: hidden; }
+.film-alt-releases > summary, .film-more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; color: var(--ink); font-size: 15px; font-weight: 600; list-style: none; cursor: pointer; transition: background-color 180ms; }
+.film-alt-releases > summary::-webkit-details-marker, .film-more > summary::-webkit-details-marker { display: none; }
+.film-alt-releases > summary::after, .film-more > summary::after { content: ""; width: 9px; height: 9px; margin-left: auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform 420ms var(--bounce); }
+details[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px) !important; }
+.film-alt-releases > summary:hover, .film-more > summary:hover { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+.film-alt-releases .film-releases-hint { margin: 0; padding: 0 18px 12px; font-size: 13px; color: var(--muted); }
+.film-releases-list { display: grid; gap: 0; padding: 0 18px 8px; }
+.release-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; animation: honorIn 360ms var(--out) both; }
+.release-info { display: grid; gap: 6px; min-width: 0; }
+.release-info strong { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
+.release-badges { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.release-badge { padding: 0; border: 0; background: none; font-size: 13px; color: var(--muted); font-weight: 400; }
+.release-row button { min-height: 42px; }
+.film-footer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 4px 18px 18px; border: 0; }
+.film-footer-tools a { color: var(--muted); font-size: 13px; }
+.film-footer-tools .film-trash-btn { margin-left: auto; color: var(--c-no); }
+.film-footer-tools [hidden] { display: none; }
+.film-more .ui-ico { width: 20px; height: 20px; stroke-width: 3; }
+
+/* Экран человека */
+.person-screen { width: min(1120px, 94vw); padding: 24px 32px 32px; border-radius: 20px; }
+.person-crumb { margin: 0 0 18px; padding: 0; }
+.person-head { grid-template-columns: 96px 1fr auto; gap: 20px; margin-bottom: 20px; }
+.person-photo { width: 96px; height: 120px; border-radius: 14px; font-size: 32px; background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 30%, var(--well)), var(--well)); color: var(--ink); }
+.person-role { margin: 0 0 6px; font-size: 14px; color: var(--accentDeep); font-weight: 600; }
+.person-acts button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; }
+.person-acts svg { width: 18px; height: 18px; }
+.person-acts .person-close { width: 44px; }
+.person-close.fx-on { rotate: none; } .person-close.fx-on svg { rotate: 90deg; } .person-close svg { transition: rotate 520ms var(--bounce); }
+.person-bar { gap: 12px; margin-bottom: 24px; }
+.person-body { display: grid; gap: 28px; }
+.person-body.is-years { gap: 28px 32px; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+.person-year { display: contents; }
+.person-body.is-years .person-year { display: grid; align-content: start; gap: 12px; grid-column: span min(var(--n, 1), 6); }
+.person-year h3 { margin: 0; font-size: 20px; line-height: 1; font-weight: 300; font-variant-numeric: tabular-nums; color: var(--ink); }
+.person-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 20px 14px; }
+.person-body.is-years .person-grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+.person-film { position: relative; animation: none; }
+.person-film.is-new { animation: honorIn 460ms var(--out) both; animation-delay: calc(var(--i) * 24ms); }
+.person-cover { border-radius: 10px; }
+.person-letter { font-size: 34px; }
+.person-film.is-gold .person-cover { box-shadow: 0 0 0 2px var(--crown); }
+.gold-crown.is-cover { left: 8px; bottom: 8px; width: 30px; height: 30px; padding: 4px; border-radius: 8px; background: rgba(8, 9, 14, 0.86); }
+.person-mine { left: 8px; bottom: 8px; display: grid; place-items: center; min-width: 28px; height: 28px; border-radius: 8px; background: rgba(8, 9, 14, 0.86); color: #fff; font-size: 14px; font-style: normal; font-weight: 700; }
+.person-film.is-seen .person-cover img.is-in { opacity: 0.62; }
+.person-star { position: absolute; top: 8px; left: 8px; z-index: 3; display: grid; place-items: center; width: 34px; height: 34px; min-height: 34px; padding: 0; border: 0; border-radius: 8px; background-color: rgba(8, 9, 14, 0.72); color: #fff; opacity: 0; }
+.person-star svg { width: 18px; height: 18px; }
+.person-film:hover .person-star, .person-star:focus-visible, .person-star[aria-pressed="true"] { opacity: 1; }
+.person-star[aria-pressed="true"] { background-color: var(--c-fav); color: #06101f; }
+.person-empty { grid-column: 1 / -1; color: var(--muted); }
+
+/* Полка мультфильмов: сеткой */
+.family-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 18px 14px; overflow: visible; padding: 0; }
+.family-pick { min-width: 0; }
+.family-pic { width: 100%; height: auto; aspect-ratio: 2 / 3; border-radius: 10px; }
+
+/* Движение: у каждого значка своё */
+nav button:nth-of-type(8n+1).fx-on svg { animation: wLines 620ms var(--bounce); }
+nav button:nth-of-type(8n+2).fx-on svg { animation: wTurn 900ms var(--bounce); }
+nav button:nth-of-type(8n+3).fx-on svg { animation: wShake 620ms ease-out; }
+nav button:nth-of-type(8n+4).fx-on svg { animation: wNod 720ms ease-out; }
+nav button:nth-of-type(8n+5).fx-on svg { animation: wTurn 900ms var(--bounce); }
+nav button:nth-of-type(8n+6).fx-on svg { animation: wSquash 620ms var(--bounce); }
+nav button:nth-of-type(8n+7).fx-on svg { animation: wBack 900ms var(--out); }
+nav button:nth-of-type(8n+8).fx-on svg { animation: wTurn 1100ms var(--bounce); }
+nav button.fx-on svg { rotate: none; }
+@keyframes wLines { 35% { transform: translateX(6px) scaleX(0.8); } }
+@keyframes wTurn { to { transform: rotate(360deg); } }
+@keyframes wBack { to { transform: rotate(-360deg); } }
+@keyframes wShake { 20% { transform: rotate(-14deg); } 45% { transform: rotate(11deg); } 70% { transform: rotate(-6deg); } }
+@keyframes wNod { 25% { transform: translateY(-5px); } 50% { transform: translateY(2px) scaleY(0.9); } 75% { transform: translateY(-2px); } }
+@keyframes wSquash { 40% { transform: scaleX(0.55); } }
+.film-trash-btn.fx-on svg { animation: wShake 520ms ease-out; }
+.film-more > summary:hover .ui-ico { animation: wLines 520ms var(--bounce); }
+.film-watched-btn.fx-on svg path, .film-ep-check.fx-on svg path, .film-season-action.fx-on svg path { stroke-dasharray: 26; animation: drawTick 460ms var(--out); }
+@keyframes drawTick { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+.film-trailer-btn.fx-on svg { animation: wPlay 640ms var(--bounce); }
+@keyframes wPlay { 40% { transform: translateX(7px) scale(1.15); } }
+.theme-tones button.fx-on .theme-dot { animation: wTurn 760ms var(--bounce); }
+.view-mode-btn.fx-on svg { animation: wSquash 520ms var(--bounce); }
+.taste-summary button.fx-on b { animation: wNod 520ms ease-out; }
+.taste-summary button b { display: inline-block; }
+.brand:hover .brand-mark svg, .brand.is-tap .brand-mark svg { animation: wPlay 720ms var(--bounce); }
+.brand.is-tap .brand-mark { animation: wTurn 720ms var(--bounce); }
+.brand:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .gold-crown.is-title, .person-hover-card, nav button svg, .film-actions svg { animation: none !important; } }
+@media (max-width: 900px) { .film-stills-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Нижние блоки карточки — во всю ширину окна */
+.film-wide { grid-column: 1 / -1; min-width: 0; z-index: 1; }
+.film-wide .film-cast { margin: 4px 0 28px; }
+.film-cast-row { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 16px 8px; }
+.film-seasons-box { margin: 0 0 24px; padding: 0; border: 0; background: none; }
+.film-season-detail { padding: 0; border: 0; background: none; }
+.film-ep-play { padding: 0 16px; border: 1px solid var(--line); background: var(--well); color: var(--ink); font-size: 14px; }
+.film-ep-play.fx-on { border-color: var(--accent); background-color: var(--accent); color: var(--primary-ink, #111); }
+.film-ep-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); box-shadow: -12px 0 0 color-mix(in srgb, var(--accent) 6%, transparent), 12px 0 0 color-mix(in srgb, var(--accent) 6%, transparent); }
+.person-hover-card { background: var(--surface); opacity: 1; }
+.film-backdrop { opacity: 0.2; filter: blur(26px) brightness(0.5) saturate(1.3); }
+body[data-theme="light"] .film-backdrop { opacity: 0.1; filter: blur(26px) saturate(1.3); }
+
+/* ── v16: люди двух уровней, шкала лет, отметки на плитках ── */
+.people-marks { display: inline-flex; gap: 8px; }
+.people-marks button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; min-height: 40px; padding: 0; border: 1px solid var(--line); border-radius: 10px; background-color: var(--well); color: var(--muted); }
+.people-marks svg { width: 20px; height: 20px; }
+.people-marks .gold-crown { color: inherit; }
+.people-marks .mark-star.fx-on, .people-marks .mark-star[aria-pressed="true"] { color: var(--c-fav); border-color: color-mix(in srgb, var(--c-fav) 55%, var(--line)); background-color: color-mix(in srgb, var(--c-fav) 18%, var(--well)); }
+.people-marks .mark-crown.fx-on, .people-marks .mark-crown[aria-pressed="true"] { color: var(--crown); border-color: color-mix(in srgb, var(--crown) 60%, var(--line)); background-color: color-mix(in srgb, var(--crown) 18%, var(--well)); }
+.people-marks .mark-star.fx-on svg { animation: wTurn 720ms var(--bounce); }
+.people-marks .mark-crown.fx-on svg { animation: wNod 620ms ease-out; }
+.people-marks.has-labels button { width: auto; min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 600; color: var(--ink); }
+.people-marks.has-labels button svg { color: var(--muted); }
+.people-marks.has-labels .mark-star:is(.fx-on, [aria-pressed="true"]) svg { color: var(--c-fav); }
+.people-marks.has-labels .mark-crown:is(.fx-on, [aria-pressed="true"]) svg { color: var(--crown); }
+.person-hover-card { width: 200px; pointer-events: auto; }
+.person-hover-card .people-marks { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.person-hover-card .people-marks button { width: 100%; }
+.person-hover-card { animation-duration: 260ms; }
+.film-person.is-top .film-face-pic { box-shadow: 0 0 0 2px var(--crown); }
+.film-person.is-top .film-face strong { color: var(--crown); }
+.film-person.is-fav .film-face-pic { box-shadow: 0 0 0 2px var(--c-fav); }
+.film-person.is-fav .film-face strong { color: var(--ink); }
+.film-people-match { display: grid; gap: 8px; }
+.film-people-match > span { margin: 0; }
+.film-people-line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.film-people-line > span { min-width: 92px; font-size: 14px; font-weight: 600; color: var(--muted); }
+.film-people-line .film-mine { display: inline-flex; align-items: center; gap: 7px; border-color: color-mix(in srgb, var(--c-fav) 38%, var(--line)); background-color: color-mix(in srgb, var(--c-fav) 10%, transparent); }
+.film-people-line.is-top .film-mine { border-color: color-mix(in srgb, var(--crown) 55%, var(--line)); background-color: color-mix(in srgb, var(--crown) 14%, transparent); }
+.film-mine .gold-crown { width: 17px; height: 17px; }
+
+/* Прогресс и шкала лет */
+.person-progress { display: block; width: min(320px, 100%); height: 6px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, var(--c-seen) calc(var(--done, 0) * 100%), var(--line) 0); }
+.person-role { margin: 0 0 4px; }
+.person-scale:empty { display: none; }
+.person-scale { margin: 0 0 28px; padding: 18px 18px 14px; border-radius: 14px; background: var(--well); }
+.person-track { display: grid; grid-template-columns: repeat(var(--years), minmax(0, 1fr)); gap: 3px; height: 84px; align-items: end; }
+.person-bar-year, .person-bar-gap { position: relative; display: block; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; background: none; }
+.person-bar-year.person-bar-year { --tx: 0px !important; --ty: 0px !important; --up: 1; background-image: none; }
+.person-bar-year > i { position: absolute; inset: auto 0 22px; height: calc(8px + var(--h) * 50px); border-radius: 3px; background: linear-gradient(0deg, var(--c-seen) calc(var(--seen) * 100%), var(--accent) 0); transform-origin: 50% 100%; transition: transform 460ms var(--bounce), filter 180ms; }
+.person-bar-year:hover > i { transform: scaleY(1.16); filter: brightness(1.2); }
+.person-bar-gap::before { content: ""; position: absolute; inset: auto 0 22px; height: 2px; background: var(--line); }
+.person-track b { position: absolute; bottom: 0; left: 50%; font-size: 12px; font-weight: 600; line-height: 1; color: var(--muted); font-variant-numeric: tabular-nums; transform: translateX(-50%); }
+.person-legend { display: flex; gap: 18px; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.person-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 3px; background: var(--accent); vertical-align: -1px; }
+.person-legend .is-seen::before { background: var(--c-seen); }
+
+/* Год — часть шкалы: цветная черта сверху и подпись тем же шрифтом, что и всё вокруг */
+.person-body.is-years { gap: 32px 14px; }
+.person-year h3 { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0; padding-top: 10px; border-top: 3px solid var(--accent); font-size: 16px; font-weight: 700; line-height: 1.2; letter-spacing: 0; color: var(--ink); white-space: nowrap; }
+.person-year h3 small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.person-year h3.is-done { border-top-color: var(--c-seen); }
+.person-year h3.is-done small { color: var(--c-seen); }
+.person-year.is-hit h3 { animation: hitYear 900ms var(--out); }
+@keyframes hitYear { 30% { color: var(--accent); transform: translateX(6px); } }
+
+/* Плитка фильма: видно, что не смотрел; отметить и оценить можно не открывая */
+/* Кнопки «Смотрел» на одной линии, сколько бы строк ни заняло название */
+.person-body.is-years .person-year { align-content: stretch; grid-template-rows: auto 1fr; }
+.person-film { display: flex; flex-direction: column; gap: 6px; }
+.person-film > * { flex: none; }
+.person-seen { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; min-height: 30px; margin-top: auto; padding: 0 10px 0 7px; border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); border-radius: 8px; background-color: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--ink); font-size: 12px; font-weight: 600; }
+.person-seen svg { width: 14px; height: 14px; opacity: 0.35; }
+.person-seen.fx-on svg { opacity: 1; }
+.person-seen[aria-pressed="true"] { border-color: transparent; background-color: color-mix(in srgb, var(--c-seen) 20%, transparent); color: var(--c-seen); }
+.person-seen[aria-pressed="true"] svg { opacity: 1; }
+.person-film .person-cover img.is-in, .person-film.is-seen .person-cover img.is-in { opacity: 1; }
+.person-film.is-busy { opacity: 0.6; pointer-events: none; }
+.person-cover { position: relative; }
+.person-rate { position: absolute; z-index: 5; left: 0; right: 0; top: 0; aspect-ratio: 2 / 3; display: grid; grid-template-columns: repeat(5, 1fr); align-content: end; gap: 3px; padding: 6px; border-radius: 10px; background: linear-gradient(0deg, rgba(8, 9, 14, 0.94) 34%, transparent 62%); opacity: 0; pointer-events: none; transition: opacity 160ms; }
+.person-film:hover .person-rate, .person-film:focus-within .person-rate { opacity: 1; }
+.person-film:hover .person-rate button, .person-film:focus-within .person-rate button { pointer-events: auto; }
+.person-rate button { min-height: 26px; height: 26px; padding: 0; border: 0; border-radius: 8px; background-color: rgba(255, 255, 255, 0.16); color: #fff; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.person-rate button.is-on { background-color: color-mix(in srgb, var(--c-seen) 75%, #000); }
+.person-rate button.fx-on { background-image: none; background-color: var(--accent); color: #0b0c10; --up: 1.2; }
+.person-rate button:last-child.fx-on { background-color: var(--crown); }
+.person-film:hover :is(.gold-crown.is-cover, .person-mine) { opacity: 0; }
+.person-star { z-index: 6; }
+
+/* Любимые и отмеченные в настройках */
+.actor-chip.is-top { border-color: color-mix(in srgb, var(--crown) 60%, var(--line)); background: color-mix(in srgb, var(--crown) 14%, transparent); }
+.actor-chip .chip-crown { width: 28px; height: 28px; min-height: 28px; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--subtle); display: inline-grid; place-items: center; }
+.actor-chip .chip-crown .gold-crown { width: 16px; height: 16px; color: inherit; }
+.actor-chip.is-top .chip-crown, .actor-chip .chip-crown.fx-on { color: var(--crown); }
+/* Светлый скин: текст на золоте белый, иначе контраст 3,5 */
+body[data-theme="light"] .person-score.is-top { color: #fff; }
+body[data-theme="light"] .person-seg button[aria-pressed="true"] { background: var(--accentDeep); color: #fff; }
+body[data-theme="light"] .person-star:is(.fx-on, [aria-pressed="true"]) { color: #fff; }

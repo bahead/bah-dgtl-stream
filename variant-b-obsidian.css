@@ -1,0 +1,126 @@
+/* BAH STREAM — Вариант Б: «Обсидиан / Янтарь» (подключается после downloads.css поверх того же HTML/JS) */
+
+body[data-theme="dark"] {
+  --bg: #0c0d11;
+  --side: #101217;
+  --surface: #13151b;
+  --well: #0f1116;
+  --raised: #1a1d25;
+  --ink: #f4f0e8;
+  --text: #ded9cf;
+  --muted: #9b9790;
+  --subtle: #76736d;
+  --line: #232630;
+  --tile-border: #232630;
+  --accent: #e5b567;
+  --accentDeep: #f2cf8f;
+  --accentLight: #272014;
+  --primary-ink: #14110b;
+  --chip: #1c1e26;
+  --bar: #101217;
+  --soft: #22252f;
+  --navtext: #aba79f;
+  --brand: #f4f0e8;
+  --secondary: #bfb9af;
+  --hover: #1e212a;
+  --selected: #26221b;
+  --shadow: none;
+}
+
+/* Theme tokens for dark (Янтарь), graphite (Олово), slate (Кобальт), fog (Изумруд), light (Светлая) live in bah-tokens.css */
+
+body[data-theme="light"] {
+  --bg: #f5f7fa;
+  --side: #ffffff;
+  --surface: #ffffff;
+  --well: #eef1f5;
+  --raised: #ffffff;
+  --ink: #111318;
+  --text: #2a2f3a;
+  --muted: #616978;
+  --subtle: #8890a0;
+  --line: rgba(17, 19, 24, 0.09);
+  --tile-border: rgba(17, 19, 24, 0.1);
+  --accent: #e09f34;
+  --accentDeep: #a6670a;
+  --accentLight: rgba(224, 159, 52, 0.15);
+  --primary-ink: #14110b;
+  --chip: #eef1f5;
+  --bar: #ffffff;
+  --soft: #e7ebf1;
+  --navtext: #525a69;
+  --brand: #111318;
+  --secondary: #545c6b;
+  --hover: #eef1f6;
+  --selected: rgba(224, 159, 52, 0.15);
+  --shadow: 0 6px 20px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+/* Более плотная журнальная постерная сетка с тонкими hairline-границами */
+.app-frame,
+.window-titlebar,
+body:not([data-tv="on"]) aside,
+.panel,
+.taste-list[data-layout="grid"] .taste-card,
+.download-card,
+.download-overview,
+.route-adapter,
+.route-egress-item,
+.route-layer,
+.route-blockers {
+  border-color: var(--line) !important;
+}
+
+.taste-list[data-layout="grid"] {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)) !important;
+  gap: 14px !important;
+}
+
+.taste-list[data-layout="grid"] .taste-card {
+  border-radius: 12px !important;
+}
+
+.taste-list[data-layout="grid"] .media-cover:not(.has-poster) {
+  background: linear-gradient(155deg, var(--raised), var(--well)) !important;
+}
+
+.taste-list[data-layout="grid"] .cover-mark {
+  color: var(--accentDeep);
+  opacity: 0.85;
+}
+
+.taste-list[data-layout="grid"] .cover-monogram {
+  color: var(--accent);
+  opacity: 0.16;
+}
+
+.taste-list[data-layout="grid"] .taste-top {
+  padding: 12px 14px 6px !important;
+}
+
+.taste-list[data-layout="grid"] .quick-actions {
+  padding: 4px 14px 10px !important;
+  gap: 6px;
+}
+
+.taste-list[data-layout="grid"] .taste-card .feedback-toggle {
+  margin: 0 14px 8px;
+}
+
+.taste-list[data-layout="grid"] .taste-card details {
+  padding: 0 14px;
+}
+
+.taste-list[data-layout="grid"] .taste-rating strong {
+  color: var(--accentDeep);
+}
+
+body:not([data-tv="on"]) nav button.active {
+  color: var(--accentDeep);
+  border-color: var(--accentLight);
+}
+
+.taste-summary button[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accentDeep);
+}

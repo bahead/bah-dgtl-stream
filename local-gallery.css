@@ -1,0 +1,353 @@
+/* BAH STREAM — Мои видео и сетка коллекции (Вариант Б: Обсидиан / Янтарь) */
+
+#player .library-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 22px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  margin: 0 0 16px;
+}
+
+#player .library-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 4px;
+  color: var(--ink);
+}
+
+#player .library-header p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+#player .library-header strong {
+  font-size: 28px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: var(--accentDeep);
+}
+
+#player .library-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+#player .library-filter button {
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+#player .library-filter button:hover {
+  color: var(--ink);
+  border-color: var(--muted);
+}
+
+#player .library-filter button[aria-pressed="true"] {
+  background: var(--accentTint);
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+#player .library-status {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+#player .collection-panel {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.collection-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.collection-tools input {
+  flex: 1;
+  min-width: 180px;
+  border-radius: 10px;
+}
+
+.collection-tools button,
+.collection-tools select,
+.collection-tools input {
+  min-height: 38px;
+  font-size: 13px;
+}
+
+.collection-tools button {
+  border-radius: 10px;
+}
+
+.collection-status,
+.collection-summary {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0;
+}
+
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.collection-grid[hidden] {
+  display: none;
+}
+
+.collection-summary {
+  grid-column: 1 / -1;
+}
+
+.collection-grid-active > .media-list {
+  display: none !important;
+}
+
+.collection-grid-active > .tools {
+  display: none !important;
+}
+
+.collection-card {
+  min-width: 0;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color var(--motion-fast), transform var(--motion-fast) var(--ease-out);
+}
+
+.collection-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.collection-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 2 / 3;
+  width: 100%;
+  padding: 12px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(155deg, #1b1e28 0%, #12141b 100%);
+  overflow: hidden;
+}
+
+body[data-theme="light"] .collection-art,
+body[data-theme="fog"] .collection-art {
+  background: linear-gradient(155deg, #eae5dc 0%, #dfd9ce 100%);
+}
+
+.collection-art img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.collection-art.local-frame {
+  background: #0c0d11;
+}
+
+.collection-art.local-frame img {
+  object-fit: contain;
+  padding: 8px;
+}
+
+.collection-placeholder {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  padding: 8px;
+  color: var(--ink);
+  opacity: 0.72;
+  overflow-wrap: anywhere;
+}
+
+.collection-frame-label {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  background: rgba(12, 13, 17, 0.8);
+  color: #f2cf8f;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.collection-copy {
+  padding: 12px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.collection-copy strong {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.28;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.collection-copy small {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.collection-copy .collection-ratings {
+  font-weight: 650;
+  color: var(--accentDeep);
+  font-variant-numeric: tabular-nums;
+}
+
+.collection-copy button {
+  margin-top: auto;
+  min-height: 34px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.collection-hint {
+  opacity: 0.78;
+}
+
+.media-list {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0;
+}
+
+.media-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 0;
+  padding: 14px 16px;
+  box-shadow: none;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.media-entry strong {
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.media-entry p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.media-entry small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.library-progress {
+  width: 100%;
+  height: 4px;
+  margin-top: 6px;
+  accent-color: var(--accent);
+}
+
+.media-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.media-actions button {
+  white-space: nowrap;
+  border-radius: 10px;
+  min-height: 36px;
+  font-size: 12px;
+}
+
+.library-inline {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  background: var(--surface);
+}
+
+.library-inline summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.library-empty {
+  padding: 28px 18px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+
+.library-empty h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.library-empty p {
+  margin: 0 0 14px;
+  font-size: 13px;
+}
+
+@media (max-width: 820px) {
+  .collection-grid {
+    grid-template-columns: repeat(auto-fill, minmax(144px, 1fr));
+    gap: 14px;
+  }
+}
+
+@media (max-width: 700px) {
+  .media-entry {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .media-actions {
+    max-width: 100%;
+    justify-content: flex-start;
+  }
+}

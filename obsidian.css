@@ -1,0 +1,77 @@
+/* ── ОБСИДИАН: чёрное жидкое стекло. Меню — плавающий остров сверху, выбранный раздел раскрывается каплей. Фон рисует liquid.js ── */
+/* Опора: пометка Баха 24.12 к альбому «Энтропия сознания»: жидкое стекло, фиолетовый и мята, метки в скобках, «но в тёмном виде» */
+body[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg: #07070b; --side: #0b0a11; --surface: #13121b; --well: #0d0c14; --raised: #1b1926; --ink: #f6f4ff; --text: #d5d1e4; --muted: #9b96b0; --subtle: #6b6681;
+  --line: #262335; --tile-border: #262335; --accent: #7df5b0; --accentDeep: #b79bff; --accentLight: #17251f; --primary-ink: #07130d; --chip: #181622; --bar: #0b0a11; --soft: #211e2e;
+  --navtext: #b5b0c8; --brand: #f6f4ff; --secondary: #c8c3da; --hover: #1a1825; --selected: #221d36; --shadow: none; --hero-start: #13111d; --hero-end: #1b1530;
+  --message-bg: #2a1826; --message-color: #f4b2cf; --message-border: #592e4e; --ok: #7df5b0; --ok-bg: #11271d; --warn: #f5cd79; --warn-bg: #292218; --danger: #ff8ba3; --danger-bg: #2e1722;
+  --gold: #f0d08a; --c-no: #ff6b8f; --c-seen: #7df5b0; --c-fav: #8fb4ff; --c-trailer: #ffb37a;
+  --radius-card: 16px; --radius-control: 10px; --radius-shell: 18px;
+  --glass: rgba(18, 16, 27, 0.62); --rim: rgba(214, 200, 255, 0.16); --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  --mark-bg: linear-gradient(135deg, #b79bff, #7df5b0); --mark-ink: #07070b; --mark-text: #7df5b0;
+}
+.liquid { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; }
+body[data-theme="obsidian"] .app-frame { position: relative; background: radial-gradient(ellipse 60% 50% at 10% 0%, rgba(110, 70, 255, 0.2), transparent 70%), radial-gradient(ellipse 50% 44% at 100% 60%, rgba(125, 245, 176, 0.09), transparent 70%), var(--bg); }
+body[data-theme="obsidian"] .shell { position: relative; z-index: 1; }
+body[data-theme="obsidian"] main { background: none; }
+body[data-theme="obsidian"] .window-controls { background: var(--glass); }
+
+/* Остров */
+body[data-theme="obsidian"]:not([data-tv="on"]) .shell { grid-template-columns: minmax(0, 1fr); }
+body[data-theme="obsidian"]:not([data-tv="on"]) main { padding: 104px clamp(28px, 4vw, 72px) 56px; }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside {
+  position: absolute; z-index: 25; top: 14px; left: 50%; display: flex; flex-flow: row nowrap; align-items: center; gap: 14px; width: max-content; height: 60px; padding: 0 16px 0 10px; border: 0; border-radius: 20px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015) 46%), var(--glass); backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: inset 0 0 0 1px var(--rim), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 18px 44px rgba(0, 0, 0, 0.55); transform: translateX(-50%); overflow: visible; -webkit-app-region: no-drag;
+}
+body[data-theme="obsidian"]:not([data-tv="on"]) :is(.nav-group, aside .note, .theme-switch > span, aside .brand-copy small) { display: none !important; }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside .brand { gap: 10px; margin: 0; padding: 0; }
+body[data-theme="obsidian"]:not([data-tv="on"]) .brand-mark { width: 40px; height: 40px; border-radius: 12px; }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside nav { display: flex; flex-flow: row nowrap; flex: none; gap: 2px; width: auto; margin: 0; padding: 0; overflow: visible; }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside nav button { position: relative; display: flex; align-items: center; justify-content: center; gap: 0; width: auto; min-width: 42px; height: 42px; min-height: 42px; margin: 0; padding: 0 11px; border: 0; border-radius: 12px; background-color: transparent; color: var(--navtext); font-size: 14px; }
+body[data-theme="obsidian"] aside nav button::before, body[data-theme="obsidian"] aside nav button::after { display: none; }
+body[data-theme="obsidian"] aside nav button svg { flex: none; width: 20px; height: 20px; margin: 0; }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside nav button:hover { color: var(--ink); }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside nav button.active { gap: 8px; padding: 0 14px 0 12px; background: linear-gradient(120deg, #b79bff, #7df5b0); color: #07070b; font-weight: 700; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 6px 22px rgba(125, 245, 176, 0.22); }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside nav button.active .nav-label { display: block; animation: islandWord 420ms var(--out) both; }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside nav button:not(.active) .nav-label { display: block; position: absolute; z-index: 2; top: calc(100% + 16px); left: 50%; padding: 8px 12px; border-radius: 10px; background: #1b1926; box-shadow: inset 0 0 0 1px var(--rim); color: #fff; font-size: 14px; font-weight: 500; white-space: nowrap; opacity: 0; transform: translate(-50%, -8px); pointer-events: none; transition: opacity 140ms, transform 420ms var(--bounce); }
+body[data-theme="obsidian"]:not([data-tv="on"]) aside nav button:not(.active):is(:hover, :focus-visible) .nav-label { opacity: 1; transform: translate(-50%, 0); }
+body[data-theme="obsidian"]:not([data-tv="on"]) .nav-badge { position: absolute; top: -2px; right: -2px; margin: 0; }
+body[data-theme="obsidian"]:not([data-tv="on"]) .theme-switch { margin: 0; padding: 0 0 0 14px; border: 0; border-left: 1px solid var(--rim); }
+body[data-theme="obsidian"] .theme-tones { flex-wrap: nowrap; }
+body[data-theme="obsidian"]:not([data-tv="on"]) .window-titlebar { left: 0; }
+@keyframes islandWord { from { opacity: 0; clip-path: inset(0 100% 0 0); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+
+/* Заголовок и метки в скобках */
+body[data-theme="obsidian"] #heading { font-size: clamp(36px, 4.4vw, 60px); font-weight: 800; letter-spacing: -0.045em; line-height: 0.95; }
+body[data-theme="obsidian"] .heading-count { align-self: flex-start; font: 500 14px/1.4 var(--mono); letter-spacing: 0; color: var(--accent); }
+body[data-theme="obsidian"] .heading-count:not(:empty)::before { content: "[ "; color: var(--subtle); }
+body[data-theme="obsidian"] .heading-count:not(:empty)::after { content: " ]"; color: var(--subtle); }
+
+/* Стекло: светлая верхняя кромка, под ней виден поток */
+body[data-theme="obsidian"] .cinema-hero { border: 0; border-radius: 24px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), transparent 30%), var(--glass); box-shadow: inset 0 0 0 1px var(--rim), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+body[data-theme="obsidian"] .hero-copy h2 { font-weight: 800; letter-spacing: -0.045em; line-height: 0.95; }
+body[data-theme="obsidian"] .hero-visual { box-shadow: 0 26px 60px rgba(0, 0, 0, 0.6), 0 0 60px rgba(139, 92, 246, 0.25); }
+body[data-theme="obsidian"] :is(.panel, .sweep-bar, .kp-card) { background: var(--glass); border-color: var(--rim); }
+body[data-theme="obsidian"] .taste-list[data-layout="grid"] { gap: 30px 18px; }
+body[data-theme="obsidian"] .taste-list[data-layout="grid"] .media-cover { border: 0; border-radius: 18px; box-shadow: inset 0 0 0 1px var(--rim); }
+/* Свет пробегает по кромке обложки, как блик по мокрому стеклу */
+@property --rim-at { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+body[data-theme="obsidian"] :is(.media-cover, .family-pic, .cinema-hero)::before { content: ""; position: absolute; inset: 0; z-index: 4; padding: 1.5px; border-radius: inherit; background: conic-gradient(from var(--rim-at), transparent 0 12%, #b79bff 24%, #fff 30%, #7df5b0 37%, transparent 52% 100%); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); opacity: 0; pointer-events: none; transition: opacity 260ms; }
+body[data-theme="obsidian"] :is(.taste-card:hover .media-cover, .family-pick:hover .family-pic, .history-poster-card:hover .media-cover, .cinema-hero:hover)::before { opacity: 1; animation: rimRun 2.6s linear infinite; }
+body[data-theme="obsidian"] .family-pic { position: relative; }
+@keyframes rimRun { to { --rim-at: 360deg; } }
+
+/* Карточка фильма, человек, оповещения */
+body[data-theme="obsidian"] :is(.film-screen, .person-screen) { background: radial-gradient(ellipse 60% 40% at 0% 0%, rgba(139, 92, 246, 0.2), transparent 70%), radial-gradient(ellipse 46% 36% at 100% 100%, rgba(125, 245, 176, 0.09), transparent 70%), #09080e; }
+body[data-theme="obsidian"] .notif-popover { background: #12101a; border-color: var(--rim); }
+body[data-theme="obsidian"] .film-rating-meter { --eq-low: #5a3bd0; --eq-from: #9c78ff; --eq-to: #7df5b0; }
+
+@media (max-width: 1240px) { body[data-theme="obsidian"]:not([data-tv="on"]) aside { left: 16px; gap: 8px; transform: none; } body[data-theme="obsidian"]:not([data-tv="on"]) aside nav button { min-width: 38px; padding: 0 9px; } }
+@media (max-width: 1040px) { body[data-theme="obsidian"]:not([data-tv="on"]) aside .brand-copy { display: none; } }
+@media (prefers-reduced-motion: reduce) { body[data-theme="obsidian"] :is(.media-cover, .family-pic, .cinema-hero)::before, body[data-theme="obsidian"] .nav-label { animation: none !important; } }
+
+/* «Ещё нет» фиолетовым: оба цвета шкалы были одинаково зелёными */
+body[data-theme="obsidian"] .person-bar-year > i { background: linear-gradient(0deg, var(--c-seen) calc(var(--seen) * 100%), #7a55e6 0); }
+body[data-theme="obsidian"] .person-legend .is-new::before { background: #7a55e6; }

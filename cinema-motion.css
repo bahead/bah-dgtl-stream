@@ -1,0 +1,292 @@
+/* BAH STREAM — Кинематика, 3D-отклик и полировка светлых тем (Emil Design Engineering) */
+
+/* 0. Плавная смена темы только по клику пользователя */
+body.theme-transitioning .app-frame,
+body.theme-transitioning aside,
+body.theme-transitioning main,
+body.theme-transitioning .panel,
+body.theme-transitioning .cinema-hero,
+body.theme-transitioning .resume-card,
+body.theme-transitioning .media-cover {
+  transition: background-color 240ms var(--ease-out), color 200ms var(--ease-out), border-color 220ms var(--ease-out), box-shadow 240ms var(--ease-out);
+}
+
+/* 1. Тактильная отдача кнопок и интерактивных плиток */
+button,
+.resume-card,
+nav button,
+.theme-tones button {
+  transition:
+    transform var(--motion-fast, 140ms) var(--ease-out),
+    background-color var(--motion-fast, 140ms) ease,
+    border-color var(--motion-fast, 140ms) ease,
+    color var(--motion-fast, 140ms) ease,
+    box-shadow var(--motion-normal, 220ms) var(--ease-out);
+}
+
+button:not(:disabled):active,
+.resume-card:active,
+nav button:active,
+.theme-tones button:active {
+  transform: scale(0.97);
+}
+
+.primary:not(:disabled),
+.hero-play:not(:disabled),
+.catalog-refresh-button:not(:disabled),
+.film-actions .film-play:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 4px 14px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.primary:not(:disabled):hover,
+.hero-play:not(:disabled):hover,
+.catalog-refresh-button:not(:disabled):hover,
+.film-actions .film-play:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 22px color-mix(in srgb, var(--accent) 36%, transparent);
+}
+
+/* 2. Плавный вход активного раздела */
+main > section:not(.hidden) {
+  animation: sectionFadeIn 200ms var(--ease-out) both;
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 3. Кинематика Hero Spotlight */
+.cinema-hero {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.hero-backdrop {
+  transform: scale(1.05); /* бесконечный дрейф держал видеокарту занятой в покое (23.12.2026) */
+}
+
+@keyframes heroDrift {
+  0% {
+    transform: scale(1.05) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.13) translate3d(-1.5%, -1.5%, 0);
+  }
+}
+
+.hero-copy,
+.hero-visual {
+  transition:
+    opacity 150ms var(--ease-out),
+    filter 150ms var(--ease-out),
+    transform 180ms var(--ease-out);
+}
+
+.cinema-hero.is-switching .hero-copy,
+.cinema-hero.is-switching .hero-visual {
+  opacity: 0.35;
+  filter: blur(3px);
+  transform: translateY(4px) scale(0.985);
+}
+
+.hero-visual {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  will-change: transform;
+}
+
+.hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgba(255, 255, 255, 0.22), transparent 62%);
+  transition: opacity 200ms ease;
+}
+
+.hero-visual:hover::after {
+  opacity: 1;
+}
+
+/* 4. Полка «Продолжить просмотр» */
+.resume-card {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.resume-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* 5. 3D-карточки фильмов, каскад и specular-блик */
+@keyframes cardReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.taste-list[data-layout="grid"] .taste-card[data-stagger] {
+  animation: cardReveal 220ms var(--ease-out) both;
+  animation-delay: calc(min(var(--stagger, 0), 12) * 18ms);
+}
+
+.taste-list[data-layout="grid"] .media-cover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  transition:
+    transform 240ms var(--ease-out),
+    border-color var(--motion-fast, 140ms) ease,
+    box-shadow 240ms var(--ease-out);
+  will-change: transform;
+}
+
+.taste-list[data-layout="grid"] .media-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at var(--mx, 50%) var(--my, 28%), rgba(255, 255, 255, 0.18), transparent 58%);
+  transition: opacity 200ms ease;
+}
+
+.taste-list[data-layout="grid"] .taste-card:hover .media-cover,
+.taste-list[data-layout="grid"] .taste-card:focus-within .media-cover {
+  --lift: -4px;
+  border-color: var(--accent);
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42), 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+
+.taste-list[data-layout="grid"] .taste-card:hover .media-cover::after {
+  opacity: 1;
+}
+
+.taste-list[data-layout="grid"] .media-cover .real-poster {
+  transition: transform 280ms var(--ease-out), filter 240ms ease;
+}
+
+.taste-list[data-layout="grid"] .taste-card:hover .media-cover .real-poster {
+  transform: scale(1.045);
+}
+
+.taste-list[data-layout="grid"] .cover-hover-actions {
+  background: rgba(10, 12, 16, 0.90);
+  transform: translateY(6px);
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+
+.taste-list[data-layout="grid"] .taste-card:hover .cover-hover-actions,
+.taste-list[data-layout="grid"] .taste-card:focus-within .cover-hover-actions {
+  transform: translateY(0);
+}
+
+/* 6. Плавное появление модалки фильма и плеера */
+.film-screen[open],
+.cinema-player[open] {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  filter: blur(0);
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 240ms var(--ease-out),
+    filter 200ms var(--ease-out),
+    display 220ms allow-discrete,
+    overlay 220ms allow-discrete;
+}
+
+@starting-style {
+  .film-screen[open],
+  .cinema-player[open] {
+    opacity: 0;
+    transform: scale(0.96) translateY(10px);
+    filter: blur(4px);
+  }
+}
+
+.film-screen::backdrop {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* 7. Полировка светлой темы (чистые объёмные карточки + контраст) */
+body[data-theme="light"] .taste-list[data-layout="grid"] .media-cover:not(.has-poster) {
+  background: linear-gradient(155deg, #ffffff 0%, #eef1f6 72%, #f4efe4 100%) !important;
+  border-color: rgba(17, 19, 24, 0.1) !important;
+}
+
+body[data-theme="light"] .taste-list[data-layout="grid"] .media-cover {
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+body[data-theme="light"] .taste-list[data-layout="grid"] .taste-card:hover .media-cover {
+  box-shadow: 0 16px 32px rgba(15, 23, 42, 0.14), 0 0 0 1px rgba(224, 159, 52, 0.45);
+}
+
+body[data-theme="light"] .panel,
+body[data-theme="light"] .resume-card,
+body[data-theme="light"] .download-card {
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body[data-theme="light"] .resume-card:hover {
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body[data-theme="light"] .cinema-hero:not(:has(.hero-backdrop)) {
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body[data-theme="light"] .cinema-hero:not(:has(.hero-backdrop)) .hero-secondary,
+body[data-theme="light"] .cinema-hero:not(:has(.hero-backdrop)) .hero-switch button {
+  background: rgba(17, 19, 24, 0.05);
+  border-color: rgba(17, 19, 24, 0.14);
+  color: var(--ink);
+}
+
+body[data-theme="light"] .cinema-hero:has(.hero-backdrop) {
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.16);
+}
+
+body[data-theme="light"] .taste-summary button[aria-pressed="true"] {
+  background: var(--accentLight);
+  border-color: var(--accent);
+  color: var(--accentDeep);
+  font-weight: 700;
+}
+
+body[data-theme="light"] .film-screen::backdrop {
+  background: transparent !important;
+}
+
+/* 8. Уважение системного prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-backdrop,
+  .taste-list[data-layout="grid"] .taste-card[data-stagger],
+  main > section:not(.hidden) {
+    animation: none !important;
+  }
+  .taste-list[data-layout="grid"] .media-cover,
+  .hero-visual,
+  .film-screen[open],
+  .cinema-player[open],
+  button {
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
