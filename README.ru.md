@@ -34,9 +34,9 @@
 
 | Платформа | Архитектура | Файл | Размер | SHA-256 |
 | :--- | :--- | :--- | :---: | :--- |
-| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg) | *собирается…* | *ожидается* |
-| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg) | *собирается…* | *ожидается* |
-| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-win-x64.exe) | *собирается…* | *ожидается* |
+| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg) | 146,5 МБ | `b9b088c3…e166b6d` |
+| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg) | 151,3 МБ | `da573fbc…40982da` |
+| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-win-x64.exe) | 129,0 МБ | `cebb2662…42fbfd4` |
 
 ---
 

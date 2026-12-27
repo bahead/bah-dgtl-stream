@@ -34,15 +34,17 @@ Pre-built native binaries from [**Release v1.1.0**](https://github.com/bahead/ba
 
 | Platform | Architecture | Download | Size | SHA-256 |
 | :--- | :--- | :--- | :---: | :--- |
-| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg) | *building…* | *pending* |
-| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg) | *building…* | *pending* |
-| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-win-x64.exe) | *building…* | *pending* |
+| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg) | 146.5 MB | `b9b088c3…e166b6d` |
+| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg) | 151.3 MB | `da573fbc…40982da` |
+| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-win-x64.exe) | 129.0 MB | `cebb2662…42fbfd4` |
 
 <details>
 <summary>Full SHA-256 checksums</summary>
 
 ```text
-pending GitHub Actions build for v1.1.0
+b9b088c367cb4cf92b9abab54ff7af012a4a71f60d4b32d2c4d30c67be166b6d  BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg
+da573fbc505545c15eece54080748503ea0531d43a7470762b9acc7a440982da  BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg
+cebb266244a42858aaa4a78d9f984ad3a4954934b110d4fc93109bab042fbfd4  BAH.DGTL-STREAM-v1.1.0-win-x64.exe
 ```
 </details>
 
