@@ -15,14 +15,14 @@
 **Личный торрент-кинотеатр для Windows и macOS — умный подбор по вкусу, мгновенный просмотр через TorrServer, 7 тем оформления, без рекламы и подписок.**
 
 <p>
-  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=релиз" alt="Релиз"></a>
+  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=релиз" alt="Релиз"></a>
   <a href="https://github.com/bahead/bah-dgtl-stream/releases"><img src="https://img.shields.io/github/downloads/bahead/bah-dgtl-stream/total?style=flat-square&color=222730&label=скачиваний" alt="Скачивания"></a>
   <img src="https://img.shields.io/badge/платформы-macOS%20%7C%20Windows-1e222a?style=flat-square" alt="Платформы">
   <img src="https://img.shields.io/badge/TorrServer-MatriX.152%20(GPL--3.0)-3a463f?style=flat-square" alt="TorrServer GPL-3.0">
   <img src="https://img.shields.io/badge/данные-только%20локально-2d6a4f?style=flat-square" alt="Локальная база">
 </p>
 
-[Скачать v1.0.0](#-скачать) · [Живое превью](#-живое-превью) · [Скриншоты](#-скриншоты) · [Как устроено](#-как-устроено) · [Установка](#-установка-и-первый-запуск)
+[Скачать v1.1.0](#-скачать) · [Что нового](#-что-нового-в-v110) · [Живое превью](#-живое-превью) · [Скриншоты](#-скриншоты) · [Как устроено](#-как-устроено) · [Установка](#-установка-и-первый-запуск)
 
 </div>
 
@@ -30,13 +30,22 @@
 
 ## 📦 Скачать
 
-Готовые сборки из [**Release v1.0.0**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.0.0) (автоматически собраны в GitHub Actions):
+Готовые сборки из [**Release v1.1.0**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.0) (автоматически собраны в GitHub Actions):
 
 | Платформа | Архитектура | Файл | Размер | SHA-256 |
 | :--- | :--- | :--- | :---: | :--- |
-| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg) | 138,1 МБ | `ce502355…cb02c2f` |
-| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg) | 142,9 МБ | `12f4b4e7…369b02b` |
-| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.0.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-win-x64.exe) | 123,4 МБ | `832fd382…b3c9b3` |
+| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg) | *собирается…* | *ожидается* |
+| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg) | *собирается…* | *ожидается* |
+| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-win-x64.exe) | *собирается…* | *ожидается* |
+
+---
+
+## 🆕 Что нового в v1.1.0
+
+- **Автопополнение новинок** — приложение само подтягивает свежие фильмы, сериалы и мультфильмы 2025–2026 из TMDB и Кинопоиска с постерами, датами премьер и реальными рейтингами КП/IMDb прямо в «К просмотру».
+- **Обновлённые Liquid Light и Liquid Dark** — жемчужный Soft UI (`#e9ebf0`) и глубокий тёмно-синий (`#181a24` + `#4a88ff`), чистые направленные тени на светлых постерах без белого ореола, выпуклые кнопки рейтингов, вдавленные исключённые жанры и контрастный тёмный док при наведении (`Смотреть / ✓ / ✕ / ★`).
+- **Плавное горизонтальное листание** — Hero и просмотр кадров перелистываются влево/вправо, по краям главного постера можно кликать назад/вперёд, убраны дёргания и вспышки при переходах.
+- **Порядок в подборке** — вышедшие новинки всегда выше будущих анонсов, мультфильмы автоматически уходят в «Мультфильмы», исправлен заголовок в скине Ruby.
 
 ---
 
@@ -68,7 +77,7 @@
 | Liquid Light | Liquid Dark |
 | :---: | :---: |
 | <img src="assets/screens/light-home.png" alt="Liquid Light"> | <img src="assets/screens/dark-home.png" alt="Liquid Dark"> |
-| *Светлый жемчужно-шалфейный нейроморфизм* | *Тёмный матовый графит для вечернего просмотра* |
+| *Светлый жемчужный Soft UI с чистыми тенями без белого ореола* | *Тёмно-синий матовый нейроморфизм для вечернего просмотра* |
 
 | Компактный список и меню | Карточка фильма и шкала 1–10 |
 | :---: | :---: |
@@ -92,7 +101,7 @@ flowchart LR
 ## 🚀 Установка и первый запуск
 
 ### Windows (`x64` Portable)
-1. Скачайте `BAH.DGTL-STREAM-v1.0.0-win-x64.exe`.
+1. Скачайте `BAH.DGTL-STREAM-v1.1.0-win-x64.exe`.
 2. Запустите двойным кликом — **установка не требуется**.
 3. Если появится окно SmartScreen (сборка без платной подписи), нажмите **Подробнее → Выполнить в любом случае**.
 

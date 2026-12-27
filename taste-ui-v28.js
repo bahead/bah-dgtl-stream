@@ -993,6 +993,7 @@
       if (hasRu && e.lane !== 'wait') b += 8;
       return b;
     };
+    const isFutureItem = (x) => Boolean((x.releaseDate && x.releaseDate > todayIsoRank) || Number(x.year) > Number(todayIsoRank.slice(0, 4)));
     const addedAt = new Map(data.map((x, i) => [x.id, i])); // новые карточки встают в начало каталога
     const q = search.value.trim().toLowerCase();
     const filtered = result
@@ -1044,14 +1045,16 @@
               Math.max(b.x.kp ?? -1, b.x.imdb ?? -1) - Math.max(a.x.kp ?? -1, a.x.imdb ?? -1)
             );
           }
-          // Default: strict year hierarchy (2026 -> 2025 -> 2024 -> 2023 -> ...)
+          // Default: strict year hierarchy (released 2026 -> 2025 -> ... -> future 2027)
           return (
             ga - gb ||
+            Number(isFutureItem(a.x)) - Number(isFutureItem(b.x)) ||
             (Number(b.x.year) || 0) - (Number(a.x.year) || 0) ||
             Number(isFreshArrival(b.x) && !b.x.watched) - Number(isFreshArrival(a.x) && !a.x.watched) ||
+            String(b.x.releaseDate || '').localeCompare(String(a.x.releaseDate || '')) ||
             boostRank(b.x, b.e) - boostRank(a.x, a.e) ||
             b.e.score - a.e.score ||
-            Math.max(b.x.kp ?? -1, b.x.imdb ?? -1) - Math.max(a.x.kp ?? -1, a.x.imdb ?? -1) ||
+            Math.max(b.x.kp ?? -1, b.x.imdb ?? -1, b.x.tmdbRating ?? -1) - Math.max(a.x.kp ?? -1, a.x.imdb ?? -1, a.x.tmdbRating ?? -1) ||
             (b.x.imdb ?? -1) - (a.x.imdb ?? -1) ||
             Number(!!b.x.poster?.id) - Number(!!a.x.poster?.id)
           );
@@ -1226,6 +1229,11 @@
         const imTag = scoreTag('IMDb', x.imdb, 'is-imdb');
         if (x.imdb >= 7) imTag.classList.add('is-good');
         ratingStack.append(imTag);
+      }
+      if (typeof x.kp !== 'number' && typeof x.imdb !== 'number' && typeof x.tmdbRating === 'number') {
+        const tmTag = scoreTag('TMDB', x.tmdbRating, 'is-imdb');
+        if (x.tmdbRating >= 7) tmTag.classList.add('is-good');
+        ratingStack.append(tmTag);
       }
       if (typeof x.rtScore === 'number') {
         const rtTag = make('span', 'Критики ' + x.rtScore + '%', 'cover-score-badge is-rt');

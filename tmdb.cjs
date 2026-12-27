@@ -108,7 +108,7 @@ async function details({ profile, fetcher = fetch, now = new Date(), onPart, ...
   return {
     tmdbId: at.id, kpId: null, imdbId: /^tt\d{7,9}$/.test(d.external_ids?.imdb_id || d.imdb_id || '') ? d.external_ids?.imdb_id || d.imdb_id : q.imdbId || null,
     localizedTitle: ru(d.title || d.name) ? str(d.title || d.name, 300) : null, originalTitle: str(d.original_title || d.original_name, 300) || null,
-    releaseDate: /^\d{4}-\d\d-\d\d$/.test(date || '') && !at.tv ? date : null, digitalReleaseDate: digital,
+    releaseDate: /^\d{4}-\d\d-\d\d$/.test(date || '') ? date : null, digitalReleaseDate: digital,
     year: yearOf(date), kind: at.tv ? 'Сериал' : 'Фильм', show: /talk|reality|news/i.test(d.type || ''),
     synopsis: ru(d.overview) ? str(d.overview) : '', genre: (d.genres || []).map((g) => str(g.name, 40).toLowerCase()).filter(Boolean).slice(0, 6).join(', '),
     country: (d.production_countries || []).map((c) => { try { return new Intl.DisplayNames(['ru'], { type: 'region' }).of(c.iso_3166_1); } catch { return c.name; } }).slice(0, 4).join(', '),
@@ -203,4 +203,101 @@ const personPhoto = async (profile, name, fetcher) => {
   return img(r.sort((a, b) => (b.popularity || 0) - (a.popularity || 0))[0]?.profile_path, 'h632');
 };
 
-module.exports = { recommend, personPhoto, token, valid, save, test, details, personFilms, status: (p) => ({ configured: !!token(p), proxyReady: !!DEFAULT_PROXY, tail: token(p).slice(-4) }) };
+const GENRE_RU = {
+  12: 'приключения', 14: 'фэнтези', 16: 'мультфильм', 18: 'драма', 27: 'ужасы',
+  28: 'боевик', 35: 'комедия', 36: 'история', 37: 'вестерн', 53: 'триллер',
+  80: 'криминал', 99: 'документальный', 878: 'фантастика', 9648: 'детектив',
+  10402: 'музыка', 10749: 'мелодрама', 10751: 'семейный', 10752: 'военный',
+  10759: 'боевик', 10765: 'фантастика', 10768: 'военный'
+};
+const mapGenres = (ids) => [...new Set((Array.isArray(ids) ? ids : []).map((id) => GENRE_RU[id]).filter(Boolean))].slice(0, 5).join(', ');
+const mapOrigin = (arr) => {
+  const dn = new Intl.DisplayNames(['ru'], { type: 'region' });
+  return (Array.isArray(arr) ? arr : []).map((c) => {
+    if (c === 'US') return 'США';
+    if (c === 'KR') return 'Южная Корея';
+    if (c === 'RU') return 'Россия';
+    try { return dn.of(c); } catch { return c; }
+  }).filter(Boolean).join(', ');
+};
+
+async function discoverFresh({ profile, fetcher = fetch, now = new Date() }) {
+  const yr = now.getFullYear();
+  const from = `${yr - 1}-01-01`;
+  const today = now.toISOString().slice(0, 10);
+  const feeds = await Promise.allSettled([
+    call(profile, '/trending/tv/week', {}, fetcher),
+    call(profile, '/tv/on_the_air', { page: '1' }, fetcher),
+    call(profile, '/discover/tv', { sort_by: 'popularity.desc', 'first_air_date.gte': from, 'first_air_date.lte': today, 'vote_count.gte': '25', 'vote_average.gte': '6.8', without_genres: '10767,10763,10764', page: '1' }, fetcher),
+    call(profile, '/discover/tv', { sort_by: 'popularity.desc', 'first_air_date.gte': from, 'first_air_date.lte': today, 'vote_count.gte': '25', 'vote_average.gte': '6.8', without_genres: '10767,10763,10764', page: '2' }, fetcher),
+    call(profile, '/trending/movie/week', {}, fetcher),
+    call(profile, '/movie/now_playing', { page: '1' }, fetcher),
+    call(profile, '/discover/movie', { sort_by: 'popularity.desc', 'primary_release_date.gte': from, 'primary_release_date.lte': today, 'vote_count.gte': '40', 'vote_average.gte': '5.8', without_genres: '16', include_adult: 'false', page: '1' }, fetcher),
+    call(profile, '/discover/movie', { sort_by: 'popularity.desc', 'primary_release_date.gte': from, 'primary_release_date.lte': today, 'vote_count.gte': '40', 'vote_average.gte': '5.8', without_genres: '16', include_adult: 'false', page: '2' }, fetcher),
+    call(profile, '/discover/movie', { with_genres: '16', sort_by: 'popularity.desc', 'primary_release_date.gte': from, 'primary_release_date.lte': today, 'vote_count.gte': '30', 'vote_average.gte': '6.2', include_adult: 'false', page: '1' }, fetcher),
+  ]);
+  const pick = (i) => (feeds[i].status === 'fulfilled' && Array.isArray(feeds[i].value?.results) ? feeds[i].value.results : []);
+  const normRow = (r, forcedKind) => {
+    const kind = forcedKind || (r.media_type === 'tv' ? 'Сериал' : 'Фильм');
+    const g = Array.isArray(r.genre_ids) ? r.genre_ids : [];
+    const oc = Array.isArray(r.origin_country) ? r.origin_country : [];
+    const lang = String(r.original_language || '').toLowerCase();
+    const isAnim = g.includes(16);
+    if (r.adult) return null;
+    if (isAnim && (oc.includes('JP') || lang === 'ja')) return null; // аниме исключено
+    if (oc.includes('RU') || oc.includes('IN') || lang === 'hi' || lang === 'ru') return null;
+    if (/[\u0900-\u097F]/.test(String(r.title || r.name || ''))) return null; // индийские релизы без origin_country
+    if (g.some((x) => x === 10767 || x === 10763 || x === 10764)) return null; // ток-шоу/новости/реалити
+    const vc = Number(r.vote_count || 0), va = Number(r.vote_average || 0);
+    if (vc < 15 || va < (kind === 'Сериал' ? 6.8 : 5.5)) return null; // отсеиваем шум из trending
+    if (kind === 'Сериал' && oc.some((c) => ['KR', 'CN', 'TH', 'JP', 'TR', 'BR', 'GR'].includes(c)) && (va < 7.8 || vc < 40)) return null;
+    const date = r.release_date || r.first_air_date || '';
+    const y = yearOf(date);
+    if (!y || y < yr - 1) return null;
+    const title = str(r.title || r.name, 300);
+    const originalTitle = str(r.original_title || r.original_name, 300);
+    if (!title) return null;
+    return {
+      tmdbId: Number(r.id),
+      title,
+      localizedTitle: ru(title) ? title : null,
+      originalTitle: originalTitle || title,
+      year: y,
+      releaseDate: /^\d{4}-\d\d-\d\d$/.test(date) ? date : null,
+      kind,
+      tmdbRating: typeof r.vote_average === 'number' && r.vote_count > 0 ? Math.round(r.vote_average * 10) / 10 : null,
+      tmdbVotes: Number(r.vote_count || 0),
+      posterPath: /^\/[A-Za-z0-9_-]+\.jpg$/.test(r.poster_path || '') ? r.poster_path : null,
+      synopsis: ru(r.overview) ? str(r.overview, 1600) : '',
+      genre: mapGenres(g),
+      country: mapOrigin(oc),
+      isCartoon: isAnim,
+      genreIds: g,
+    };
+  };
+  const dedupe = (rows, limit) => {
+    const seen = new Set();
+    const out = [];
+    for (const r of rows) {
+      if (!r || !r.tmdbId) continue;
+      const k = r.kind + ':' + r.tmdbId;
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(r);
+      if (out.length >= limit) break;
+    }
+    return out;
+  };
+  const tvRows = dedupe([...pick(0), ...pick(1), ...pick(2), ...pick(3)].map((r) => normRow(r, 'Сериал')), 18);
+  const movieRows = dedupe([...pick(4), ...pick(5), ...pick(6), ...pick(7)].map((r) => normRow(r, 'Фильм')).filter((r) => r && !r.isCartoon), 18);
+  const toonRows = dedupe(pick(8).map((r) => normRow(r, 'Фильм')).filter((r) => r && r.isCartoon), 8);
+  return { tv: tvRows, movies: movieRows, cartoons: toonRows, items: [...tvRows, ...movieRows, ...toonRows] };
+}
+
+async function externalIds({ profile, tmdbId, kind, fetcher = fetch }) {
+  const tv = kind === 'Сериал';
+  const d = await call(profile, `/${tv ? 'tv' : 'movie'}/${Number(tmdbId)}/external_ids`, {}, fetcher, 6000);
+  return /^tt\d{7,9}$/.test(d?.imdb_id || '') ? d.imdb_id : null;
+}
+
+module.exports = { recommend, discoverFresh, externalIds, personPhoto, token, valid, save, test, details, personFilms, status: (p) => ({ configured: !!token(p), proxyReady: !!DEFAULT_PROXY, tail: token(p).slice(-4) }) };

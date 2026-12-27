@@ -20,7 +20,9 @@ float box(vec2 p, vec2 h, float c) { vec2 q = abs(p) - h + c; return length(max(
 void main() {
   vec2 q = gl_FragCoord.xy / r, p = (q - 0.5) * vec2(r.x / r.y, 1.0);
   float d = box(p, half_ + 0.02 + 0.007 * sin(p.yx * 9.0 + t * vec2(1.1, 0.9)), 0.075);
-  vec3 deep = vec3(1.0, 0.349, 0.129), soft = vec3(1.0, 0.56, 0.38), pale = vec3(1.0, 0.74, 0.61);
+  vec3 deepL = vec3(0.941, 0.353, 0.157), softL = vec3(1.0, 0.56, 0.38), paleL = vec3(1.0, 0.74, 0.61);
+  vec3 deepD = vec3(0.18, 0.42, 0.96), softD = vec3(0.36, 0.60, 1.0), paleD = vec3(0.62, 0.78, 1.0);
+  vec3 deep = mix(deepD, deepL, u_light), soft = mix(softD, softL, u_light), pale = mix(paleD, paleL, u_light);
   float w = exp(-max(d, 0.0) * 14.0) * 0.5, sum = w; vec3 col = mix(deep, soft, clamp(0.5 + p.y, 0.0, 1.0)) * w;
   for (int i = 0; i < 5; i++) {
     float e = length(p - b[i].xy) - b[i].z;
@@ -73,15 +75,16 @@ void main() {
   function picture() {
     const img = $('.cinema-hero .hero-backdrop'), s = img?.currentSrc || img?.src || '';
     if (!s || s === src) return;
-    src = s; want = 0;
+    src = s;
+    if (has <= 0.2) want = 0;
     const im = new Image();
     if (/^https?:/.test(s)) im.crossOrigin = 'anonymous';
     im.onload = () => {
       if (src !== s || !gl) return;
       try { gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im); } catch { return; }
-      shape = im.naturalWidth / im.naturalHeight; want = 1; kick = 1; touched = performance.now(); wake();
+      shape = im.naturalWidth / im.naturalHeight; want = 1; kick = 0; touched = performance.now(); wake();
     };
-    im.src = s; // не загрузился — остаётся чистая коралловая капля, как в ролике
+    im.src = s;
   }
   function draw() {
     const a = cv.width / cv.height, W = a * 0.68, H = 0.64, w = shape > W / H ? W : H * shape, to = [w / 2, w / shape / 2];
@@ -121,8 +124,19 @@ void main() {
     aim = b && e.clientX > b.left && e.clientX < b.right && e.clientY > b.top && e.clientY < b.bottom ? [(e.clientX - b.left) / b.width - 0.5, 0.5 - (e.clientY - b.top) / b.height] : null;
     wake();
   }, { passive: true });
-  well.addEventListener('pointerdown', () => { kick = 1; });
-  well.addEventListener('click', () => $('.cinema-hero .hero-secondary')?.click());
+  well.addEventListener('click', (e) => {
+    const r = well.getBoundingClientRect();
+    if (!r.width) { $('.cinema-hero .hero-secondary')?.click(); return; }
+    const x = (e.clientX - r.left) / r.width;
+    if (x < 0.25) {
+      const prev = $('.cinema-hero .hero-switch > button:first-child');
+      if (prev) { prev.click(); return; }
+    } else if (x > 0.75) {
+      const next = $('.cinema-hero .hero-switch > button:nth-last-child(2)');
+      if (next) { next.click(); return; }
+    }
+    $('.cinema-hero .hero-secondary')?.click();
+  });
   document.addEventListener('visibilitychange', wake);
   $('main')?.addEventListener('scroll', wake, { passive: true });
 
@@ -185,41 +199,8 @@ void main() {
       await host.animate([{ opacity: 1 }, { opacity: 0 }], { duration: whole ? 240 : 150, fill: 'forwards' }).finished;
     } catch {} finally { host.remove(); busy = false; }
   }
-  document.addEventListener('click', (e) => { if (mine() && e.target.closest?.('#nav button:not(.active)')) void melt(false); }, true);
-
-  /* ── Нажатие: лава проходит по лунке, как в «start focus». Включилось — остаётся, выключилось — стекает ── */
-  const SKIP = '#nav *, .theme-tones *, .window-controls *, .cinema-player *, .film-open, .film-row-open, .family-pick, .person-cover, .film-face, .resume-card, .hero-dot, .film-still-thumb, .history-poster-card, .notif-item, .chip-crown, .chip-remove, .film-meter-clear, .stream-select-btn, .stream-select-option';
-  const FULL = '.is-lava';
-  const isOn = (b) => b.matches('[aria-pressed="true"], [aria-selected="true"], .active, .is-selected');
-  const label = (b) => b.className.replace(/\b(active|is-\S+|coral-pour|fx-on)\b/g, '').trim() + '|' + b.textContent.replace(/[\d\s]+/g, '');
-  function pour(b, mode) {
-    b.querySelector(':scope > .coral-run')?.remove();
-    const run = document.createElement('span'), i = document.createElement('i');
-    const fillOn = mode === 'on' || mode === 'full';
-    run.className = 'coral-run' + (fillOn ? ' is-dark is-back' : '');
-    run.setAttribute('aria-hidden', 'true');
-    run.append(i);
-    b.prepend(run);
-    b.classList.add('coral-pour');
-    // Согласовано с coralPour: on — лава заливает слева направо; off — стекает влево; tap — пришла и ушла
-    const left = 'translateX(-104%)', none = 'none';
-    const path = { on: [none, left], off: [none, left], tap: [left, none, none, left], full: [left, none, none, left] }[mode];
-    const at = path.length === 4 ? [0, 0.42, 0.55, 1] : [0, 1];
-    i.animate(path.map((transform, k) => ({ transform, offset: at[k], easing: 'cubic-bezier(0.5, 0.05, 0.3, 1)' })), { duration: path.length === 4 ? 720 : 580, fill: 'both' }).finished
-      .catch(() => {}).finally(() => { run.remove(); b.classList.remove('coral-pour'); });
-  }
-  if (!calm) document.addEventListener('click', (e) => {
-    const b = e.target.closest?.('button, summary');
-    if (!mine() || !b || b.disabled || b.matches(SKIP)) return;
-    const before = isOn(b), key = label(b);
-    // Ряд мог перерисоваться: находим ту же кнопку заново
-    setTimeout(() => {
-      const x = b.isConnected ? b : [...document.querySelectorAll('button')].find((n) => n.offsetWidth && label(n) === key);
-      if (!x) return;
-      const after = isOn(x);
-      pour(x, x.matches(FULL) ? 'full' : after && !before ? 'on' : before && !after ? 'off' : after ? 'full' : 'tap');
-    }, 40);
-  }, true);
+  // Переключение разделов и кнопок — чистое и мгновенное, без дёргающего оверлея melt и рыжей полоски pour.
+  function pour() {}
 
   /* «Смотреть» — единственная залитая кнопка: лунка пуста, пока видео ищется, и наполняется, когда нашлось */
   const PLAY = '.hero-play, .cover-watch-btn, .film-play';
@@ -268,8 +249,6 @@ void main() {
     fill();
     if (t === 'coral') {
       if (gl) { touched = performance.now(); wake(); }
-      if (themeChanged) void melt(true);
-      else if (modeChanged) void melt(false);
     }
   }
   new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['data-theme', 'data-coral-mode'] });

@@ -428,7 +428,8 @@ async function enrichCatalog({
   fetcher = fetch,
   now = new Date(),
   alive = () => true,
-  limit = 24
+  limit = 24,
+  force = false
 }) {
   const creds = resolveCreds(profile);
   if (!creds.apiKey) {
@@ -445,20 +446,30 @@ async function enrichCatalog({
     return { status: 'kp-retry-later', changed: false, updated: 0, posters: 0, ratings: 0, requests: 0 };
   }
 
+  const currentYear = now.getUTCFullYear();
+  const effLimit = force ? Math.max(limit, 36) : limit;
+  const isFreshItem = (x) =>
+    x.source === 'Новинки TMDB' || x.source === 'Новинки Кинопоиска' || Number(x.year) >= currentYear - 1;
   const perItem = cache.items && typeof cache.items === 'object' ? { ...cache.items } : {};
   const candidates = snap.items
     .filter((x) => {
       const needPoster = !x.poster && !x.posterDismissed;
       const needKp = x.kp === null || x.kp === undefined;
-      if (!needPoster && !needKp) return false;
+      const needImdb = x.imdb === null || x.imdb === undefined;
+      if (!needPoster && !needKp && !(isFreshItem(x) && needImdb)) return false;
       const prev = perItem[x.id];
       if (!prev) return true;
       const elapsed = ms - Date.parse(prev.at || '');
+      if (force && isFreshItem(x) && (needKp || needImdb) && elapsed >= 3600000) return true;
       if (elapsed >= 0 && elapsed < TTL) return false;
       return true;
     })
-    .sort((a, b) => Number(Boolean(b.imdbId)) - Number(Boolean(a.imdbId)))
-    .slice(0, limit);
+    .sort((a, b) => {
+      const af = isFreshItem(a) && (a.kp == null || a.imdb == null) ? 0 : a.imdbId ? 1 : 2;
+      const bf = isFreshItem(b) && (b.kp == null || b.imdb == null) ? 0 : b.imdbId ? 1 : 2;
+      return af - bf || (Number(b.year) || 0) - (Number(a.year) || 0);
+    })
+    .slice(0, effLimit);
 
   if (!candidates.length) {
     return { status: 'kp-cached', changed: false, updated: 0, posters: 0, ratings: 0, requests: 0 };
@@ -605,7 +616,8 @@ async function discoverNew({
   fetcher = fetch,
   now = new Date(),
   alive = () => true,
-  limit = 10
+  limit = 16,
+  force = false
 }) {
   const creds = resolveCreds(profile);
   if (!creds.apiKey) {
@@ -618,13 +630,13 @@ async function discoverNew({
 
   const cache = readJsonSafe(cachePath(profile));
   const ms = now.getTime();
-  if (cache.lastDiscoverAt && ms - Date.parse(cache.lastDiscoverAt) >= 0 && ms - Date.parse(cache.lastDiscoverAt) < TTL) {
+  if (!force && cache.lastDiscoverAt && ms - Date.parse(cache.lastDiscoverAt) >= 0 && ms - Date.parse(cache.lastDiscoverAt) < 6 * 3600000) {
     return { status: 'kp-discover-cached', changed: false, added: 0, posters: 0, requests: 0 };
   }
 
   const base = PROVIDERS[creds.provider].baseUrl;
   const counters = { requests: 0 };
-  const signal = AbortSignal.timeout(30000);
+  const signal = AbortSignal.timeout(45000);
   const yearNow = now.getUTCFullYear();
   let rawList = [];
 
@@ -636,9 +648,21 @@ async function discoverNew({
       const data = await fetchJson(url, fetcher, creds.apiKey, counters, signal);
       rawList = (Array.isArray(data?.docs) ? data.docs : []).map(normalizePoiskkinoFilm).filter(Boolean);
     } else {
-      const url = `${base}/api/v2.2/films/collections?type=TOP_POPULAR_MOVIES&page=1`;
-      const data = await fetchJson(url, fetcher, creds.apiKey, counters, signal);
-      rawList = (Array.isArray(data?.items) ? data.items : []).map(normalizeUnofficialFilm).filter(Boolean);
+      const types = ['POPULAR_SERIES', 'TOP_POPULAR_MOVIES', 'TOP_POPULAR_ALL'];
+      const settled = await Promise.allSettled(
+        types.map((t) => fetchJson(`${base}/api/v2.2/films/collections?type=${t}&page=1`, fetcher, creds.apiKey, counters, signal))
+      );
+      const seenKp = new Set();
+      for (const s of settled) {
+        if (s.status !== 'fulfilled') continue;
+        for (const row of (Array.isArray(s.value?.items) ? s.value.items : [])) {
+          const n = normalizeUnofficialFilm(row);
+          if (!n || seenKp.has(n.kinopoiskId)) continue;
+          seenKp.add(n.kinopoiskId);
+          rawList.push(n);
+        }
+      }
+      if (!rawList.length) throw Error('KP collections empty');
     }
   } catch (err) {
     return {
@@ -655,11 +679,35 @@ async function discoverNew({
   );
   const staged = [];
 
-  for (const cand of rawList) {
+  for (let cand of rawList) {
     if (staged.length >= limit || !alive()) break;
-    if (!cand.year || cand.year < yearNow - 2) continue;
+    if (!cand.year || cand.year < yearNow - 1) continue;
+    if (/россия|индия|ссср/i.test(cand.country || '')) continue;
+    if (/мультфильм|аниме/i.test(cand.genre || '') && /япония/i.test(cand.country || '')) continue;
     if (existingRemoved.has(norm(cand.title)) || existingRemoved.has(norm(cand.originalTitle))) continue;
     if (snap.items.some((x) => matchesItemStrict(x, cand))) continue;
+
+    // Догружаем полные детали для новинки (описание, imdbId, рейтинги КП/IMDb)
+    if (creds.provider === 'unofficial' && (cand.kp === null || !cand.synopsis || !cand.imdbId)) {
+      try {
+        const detail = await fetchJson(`${base}/api/v2.2/films/${cand.kinopoiskId}`, fetcher, creds.apiKey, counters, signal);
+        const full = normalizeUnofficialFilm(detail);
+        if (full) cand = { ...cand, ...full, posterUrl: full.posterUrl || cand.posterUrl };
+      } catch {}
+    }
+    if (cand.kp === null || cand.imdb === null) {
+      try {
+        const xr = await fetcher(`https://rating.kinopoisk.ru/${cand.kinopoiskId}.xml`, {
+          headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'text/xml,application/xml,*/*' },
+          signal: AbortSignal.any([signal, AbortSignal.timeout(5000)])
+        });
+        if (xr?.ok) {
+          const parsed = require('./kp-open-enrichment.cjs').parseKpRatingXml(await xr.text());
+          if (cand.kp === null && parsed.kp?.rating) cand.kp = parsed.kp.rating;
+          if (cand.imdb === null && parsed.imdb?.rating) cand.imdb = parsed.imdb.rating;
+        }
+      } catch {}
+    }
 
     const preview = { ...cand };
     const tasteEval = evaluate(preview, snap.tasteProfile, {
@@ -683,6 +731,7 @@ async function discoverNew({
   let added = 0;
   let posters = 0;
   const createdFiles = [];
+  const addedTitles = [];
 
   if (staged.length && alive()) {
     const fresh = db.load();
@@ -694,6 +743,7 @@ async function discoverNew({
         const entry = {
           id: randomUUID(),
           kinopoiskId: cand.kinopoiskId,
+          kpId: String(cand.kinopoiskId),
           imdbId: cand.imdbId || undefined,
           title: cand.title,
           localizedTitle: cand.localizedTitle || undefined,
@@ -708,6 +758,8 @@ async function discoverNew({
           actors: cand.actors || undefined,
           synopsis: cand.synopsis || undefined,
           durationMinutes: cand.durationMinutes || undefined,
+          source: 'Новинки Кинопоиска',
+          newReleaseAt: now.toISOString(),
           kpRatingProvenance: cand.kp !== null ? prov : undefined,
           imdbRatingProvenance: cand.imdb !== null ? prov : undefined,
           synopsisProvenance: cand.synopsis ? prov : undefined
@@ -727,8 +779,9 @@ async function discoverNew({
           };
           posters++;
         }
-        fresh.items.push(entry);
+        fresh.items.unshift(entry);
         added++;
+        if (addedTitles.length < 5) addedTitles.push(entry.localizedTitle || entry.title);
       }
       if (added) db.save(fresh, fresh.revision);
     } catch (err) {
@@ -752,6 +805,7 @@ async function discoverNew({
     changed: added > 0,
     added,
     posters,
+    addedTitles,
     requests: counters.requests
   };
 }

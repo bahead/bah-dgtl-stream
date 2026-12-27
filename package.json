@@ -1,7 +1,7 @@
 {
   "name": "bah-dgtl-stream",
   "productName": "BAH.DGTL STREAM",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Персональный торрент-кинотеатр BAH.DGTL STREAM",
   "main": "main.js",
   "build": {

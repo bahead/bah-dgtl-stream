@@ -211,16 +211,16 @@
 
     const prevBtn = button('‹', (e) => {
       e.stopPropagation();
-      showAt(idx - 1);
+      showAt(idx - 1, -1);
     }, 'film-lightbox-nav is-prev');
     prevBtn.setAttribute('aria-label', 'Предыдущий кадр');
     const nextBtn = button('›', (e) => {
       e.stopPropagation();
-      showAt(idx + 1);
+      showAt(idx + 1, 1);
     }, 'film-lightbox-nav is-next');
     nextBtn.setAttribute('aria-label', 'Следующий кадр');
 
-    const showAt = (n) => {
+    const showAt = (n, dir = 0) => {
       idx = (n + entries.length) % entries.length;
       const cur = entries[idx];
       const fullUrl = cur.full || cur.thumb;
@@ -232,7 +232,10 @@
           fullImg.src = thumbUrl;
         }
       };
-      fullImg.classList.remove('is-ready');
+      fullImg.classList.remove('is-ready', 'is-dir-next', 'is-dir-prev');
+      if (dir > 0) fullImg.classList.add('is-dir-next');
+      else if (dir < 0) fullImg.classList.add('is-dir-prev');
+      void fullImg.offsetWidth;
       fullImg.src = fullUrl;
       counter.textContent = (idx + 1) + ' / ' + entries.length;
       prevBtn.hidden = entries.length <= 1;
@@ -247,10 +250,10 @@
         closeLightbox();
       } else if (e.key === 'ArrowLeft' && entries.length > 1) {
         e.preventDefault();
-        showAt(idx - 1);
+        showAt(idx - 1, -1);
       } else if (e.key === 'ArrowRight' && entries.length > 1) {
         e.preventDefault();
-        showAt(idx + 1);
+        showAt(idx + 1, 1);
       }
     });
     lb.addEventListener('cancel', (e) => {
@@ -261,7 +264,8 @@
     lb.addEventListener('click', (e) => {
       if (e.target !== lb && e.target !== frame && e.target !== fullImg) return;
       if (entries.length < 2) { if (e.target !== fullImg) closeLightbox(); return; }
-      showAt(idx + (e.clientX < window.innerWidth / 2 ? -1 : 1));
+      const d = e.clientX < window.innerWidth / 2 ? -1 : 1;
+      showAt(idx + d, d);
     });
     lb.addEventListener('close', () => {
       if (activeLightbox === lb) activeLightbox = null;

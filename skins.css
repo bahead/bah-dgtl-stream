@@ -120,7 +120,7 @@ body:is([data-theme="fog"], [data-theme="cyber"]):not([data-tv="on"]) .brand { p
 body:is([data-theme="fog"], [data-theme="cyber"]):not([data-tv="on"]) aside .brand-copy { display: grid; position: absolute; z-index: 40; box-sizing: content-box; padding: 12px 14px; border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity 140ms, transform 420ms var(--bounce); }
 body[data-theme="fog"]:not([data-tv="on"]) aside .brand-copy { left: calc(100% + 14px); top: -6px; gap: 26px; padding: 16px 18px 30px; background: #2a0c15; transform: translateX(-10px); }
 body[data-theme="cyber"]:not([data-tv="on"]) aside .brand-copy { left: -8px; bottom: calc(100% + 18px); background: #14122e; transform: translateY(10px); }
-body:is([data-theme="fog"], [data-theme="cyber"]):not([data-tv="on"]) aside .brand:is(:hover, :focus-visible, .is-tap) .brand-copy { opacity: 1; transform: none; }
+body:is([data-theme="fog"], [data-theme="cyber"]):not([data-tv="on"]) aside .brand:is(:hover, :focus-visible) .brand-copy { opacity: 1; transform: none; }
 
 /* Нуар внутри: постеры, фон и портреты без цвета, цвет приходит под курсором */
 body[data-theme="graphite"] .hero-backdrop { filter: blur(26px) grayscale(1) contrast(1.05); }

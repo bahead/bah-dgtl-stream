@@ -570,7 +570,7 @@ async function enrichOpenRussian({
   fetcher = fetch,
   now = new Date(),
   alive = () => true,
-  limit = 15
+  limit = 25
 }) {
   const snap = db.load();
   if (!snap || !Array.isArray(snap.items) || !alive()) {
@@ -604,6 +604,13 @@ async function enrichOpenRussian({
     );
   };
 
+  const curYear = now.getFullYear();
+  const candPriority = (x) =>
+    x.source === 'Новинки TMDB' || x.source === 'Новинки Кинопоиска'
+      ? 0
+      : Number(x.year) >= curYear - 1 && (typeof x.kp !== 'number' || typeof x.imdb !== 'number')
+        ? 1
+        : 2;
   const candidates = snap.items
     .filter((x) => {
       if (!x || !needsWork(x)) return false;
@@ -611,6 +618,7 @@ async function enrichOpenRussian({
       if (last && ms - Date.parse(last) >= 0 && ms - Date.parse(last) < TTL) return false;
       return Boolean(imdbId(x.imdbId) || x.kpId || extractKpIdFromSource(x.source) || (x.title && x.title.length >= 2));
     })
+    .sort((a, b) => candPriority(a) - candPriority(b) || (Number(b.year) || 0) - (Number(a.year) || 0))
     .slice(0, limit);
 
   if (!candidates.length) {

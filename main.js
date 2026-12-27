@@ -176,9 +176,9 @@ app.whenReady().then(async()=>{
   );
   tray.setContextMenu(Menu.buildFromTemplate(items));
  }
- function runRefresh(){
+ function runRefresh(force=false){
   if(refreshJob)return refreshJob;
-  refreshJob=require('./auto-refresh.cjs').startAutoRefresh({db,media,profile,posterDir,nativeImage,keyless:true,alive:()=>!win.isDestroyed()},async r=>{
+  refreshJob=require('./auto-refresh.cjs').startAutoRefresh({db,media,profile,posterDir,nativeImage,fetcher:(u,o)=>typeof webFetch==='function'?webFetch(u,o):require('electron').net.fetch(u,o),keyless:true,force,alive:()=>!win.isDestroyed()},async r=>{
    if(win.isDestroyed())return;
    await win.webContents.executeJavaScript("window.dispatchEvent(new Event('stream-catalog-refresh'));window.dispatchEvent(new CustomEvent('stream-auto-refresh',{detail:"+JSON.stringify(r)+"}))");
    refreshTrayMenu();
@@ -198,7 +198,7 @@ app.whenReady().then(async()=>{
  ipcMain.handle('catalog:refresh',async(event)=>{try{
   if(event.sender.id!==win.webContents.id||event.senderFrame?.url!==indexURL||event.senderFrame.parent)throw Error('Unauthorized refresh');
   if(preview||smoke||fullQA||visualQA||cacheOnly||process.argv.includes('--import-personal-library'))throw Error('Обновление источников отключено в этом режиме');
-  return {ok:true,value:await runRefresh()};
+  return {ok:true,value:await runRefresh(true)};
  }catch(e){return {ok:false,error:String(e.message||e)}}});
  const kpProvider=require('./kinopoisk-provider.cjs');
  const kpCast=require('./kp-cast.cjs');let castJob=null;

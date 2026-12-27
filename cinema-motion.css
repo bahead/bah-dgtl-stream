@@ -83,16 +83,40 @@ main > section:not(.hidden) {
 .hero-copy,
 .hero-visual {
   transition:
-    opacity 150ms var(--ease-out),
-    filter 150ms var(--ease-out),
-    transform 180ms var(--ease-out);
+    opacity 170ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.cinema-hero.is-switching .hero-copy,
-.cinema-hero.is-switching .hero-visual {
-  opacity: 0.35;
-  filter: blur(3px);
-  transform: translateY(4px) scale(0.985);
+.cinema-hero.is-switching[data-switch-dir="next"] .hero-copy,
+.cinema-hero.is-switching[data-switch-dir="next"] .hero-visual {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+
+.cinema-hero.is-switching[data-switch-dir="prev"] .hero-copy,
+.cinema-hero.is-switching[data-switch-dir="prev"] .hero-visual {
+  opacity: 0;
+  transform: translateX(18px);
+}
+
+.cinema-hero.is-switching:not([data-switch-dir]) .hero-copy,
+.cinema-hero.is-switching:not([data-switch-dir]) .hero-visual {
+  opacity: 0;
+  transform: translateX(-18px);
+}
+
+.cinema-hero.is-entering[data-switch-dir="next"] .hero-copy,
+.cinema-hero.is-entering[data-switch-dir="next"] .hero-visual {
+  transition: none;
+  opacity: 0;
+  transform: translateX(18px);
+}
+
+.cinema-hero.is-entering[data-switch-dir="prev"] .hero-copy,
+.cinema-hero.is-entering[data-switch-dir="prev"] .hero-visual {
+  transition: none;
+  opacity: 0;
+  transform: translateX(-18px);
 }
 
 .hero-visual {

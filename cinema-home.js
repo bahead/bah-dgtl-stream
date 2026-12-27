@@ -27,6 +27,7 @@
   let revision = 0;
   let mediaRows = [];
   let featuredIndex = 0;
+  let heroDir = 0;
   let heroTab = '';
   // Главный кадр есть в каждой рубрике. В «Подборке» всё вперемешку, дальше только своё.
   const RUBRICS = {
@@ -110,17 +111,20 @@
             })
           : { lane: x.watched ? 'watched' : 'normal', score: 0, matchedActors: [], matchedDirectors: [] };
         if (e.lane === 'watched' || e.lane === 'reject' || inProgressIds.has(x.id)) return null;
-        const rating = Math.max(x.kp || 0, x.imdb || 0);
+        const rating = Math.max(x.kp || 0, x.imdb || 0, !x.kp && !x.imdb && typeof x.tmdbRating === 'number' ? x.tmdbRating : 0);
         const yearNum = Number(x.year) || 0;
         const laneBonus = e.lane === 'priority' || (e.lane === 'wait' && yearNum >= 2026) ? 40 : e.lane === 'normal' ? 22 : e.lane === 'wait' ? 18 : 8;
         // В рубриках «лучшие» решает оценка, а не свежесть
         const yearBonus = (yearNum >= 2026 ? 50 : yearNum === 2025 ? 24 : yearNum === 2024 ? 6 : -18) * (tab === 'Подборка' ? 1 : 0.35);
+        const releaseAgeDays = x.releaseDate && /^\d{4}-\d{2}-\d{2}$/.test(x.releaseDate) && x.releaseDate <= todayIso ? (Date.parse(todayIso + 'T12:00:00Z') - Date.parse(x.releaseDate + 'T12:00:00Z')) / 86400000 : -1;
+        const freshPremiereBonus = releaseAgeDays >= 0 && releaseAgeDays <= 30 ? 22 : 0;
         const peopleBonus = (e.matchedDirectors?.length || 0) * 16 + Math.min(2, e.matchedActors?.length || 0) * 14;
         const isBlockbuster = /avengers|doomsday|мстител|dune|дюна|cliff booth|клифф|odyssey|одиссея|голодн|hunger games/i.test((x.title || '') + ' ' + (x.localizedTitle || ''));
         const favReleasedBonus = x.favorite && (m || linkedMagnet) ? 38 : x.favorite ? 22 : 0;
         const score =
           laneBonus +
           yearBonus +
+          freshPremiereBonus +
           peopleBonus +
           favReleasedBonus +
           (isBlockbuster ? 26 : 0) +
@@ -143,8 +147,18 @@
   }
 
   function renderHero(featuredList, version) {
+    const enterDir = heroDir;
     hero.replaceChildren();
-    requestAnimationFrame(() => hero.classList.remove('is-switching'));
+    if (enterDir) {
+      hero.dataset.switchDir = enterDir > 0 ? 'next' : 'prev';
+      hero.classList.add('is-entering');
+      hero.classList.remove('is-switching');
+      void hero.offsetWidth;
+      requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.remove('is-entering', 'is-switching')));
+      heroDir = 0;
+    } else {
+      requestAnimationFrame(() => hero.classList.remove('is-switching', 'is-entering'));
+    }
     if (!featuredList.length) {
       hero.hidden = true;
       return;
@@ -281,14 +295,17 @@
 
     if (featuredList.length > 1) {
       const switcher = make('div', undefined, 'hero-switch');
-      const switchHero = (targetIdx) => {
+      const switchHero = (targetIdx, dir) => {
+        const d = dir ?? (targetIdx >= featuredIndex ? 1 : -1);
+        heroDir = d;
+        hero.dataset.switchDir = d > 0 ? 'next' : 'prev';
         hero.classList.add('is-switching');
         setTimeout(() => {
           featuredIndex = (targetIdx + featuredList.length) % featuredList.length;
           renderHero(featuredList, version);
-        }, 110);
+        }, 120);
       };
-      const prevBtn = btn('‹', () => switchHero(featuredIndex - 1));
+      const prevBtn = btn('‹', () => switchHero(featuredIndex - 1, -1));
       prevBtn.setAttribute('aria-label', 'Предыдущая рекомендация');
       const dots = make('div', undefined, 'hero-dots');
       // Точек на виду двенадцать, окно едет вместе с тобой
@@ -296,13 +313,13 @@
       featuredList.slice(from, from + 12).forEach((itemEntry, k) => {
         const dotIdx = from + k;
         const dot = btn('', () => {
-          if (dotIdx !== featuredIndex) switchHero(dotIdx);
+          if (dotIdx !== featuredIndex) switchHero(dotIdx, dotIdx > featuredIndex ? 1 : -1);
         }, 'hero-dot');
         dot.setAttribute('aria-current', String(dotIdx === featuredIndex));
         dot.setAttribute('aria-label', 'Показать: ' + (itemEntry.x.localizedTitle || itemEntry.x.title));
         dots.append(dot);
       });
-      const nextBtn = btn('›', () => switchHero(featuredIndex + 1));
+      const nextBtn = btn('›', () => switchHero(featuredIndex + 1, 1));
       nextBtn.setAttribute('aria-label', 'Следующая рекомендация');
       const heroCount = make('span', `${featuredIndex + 1} / ${featuredList.length}`, 'hero-counter');
       switcher.append(prevBtn, dots, nextBtn, heroCount);

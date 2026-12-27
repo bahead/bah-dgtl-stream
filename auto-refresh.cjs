@@ -93,7 +93,7 @@ function readNotifications(profile,db=null,now=new Date()){
  }
  return {lastCheckedAt,intervalHours:cur.intervalHours||6,unreadCount:events.filter(e=>!e.read).length,events};
 }
-function recordNotifications({profile,db,newSeasonReadyTitles=[],ruDubReadyTitles=[],changedTitles=[],now=new Date()}){
+function recordNotifications({profile,db,newSeasonReadyTitles=[],ruDubReadyTitles=[],changedTitles=[],newFreshTitles=[],now=new Date()}){
  if(!profile)return {events:[],unreadCount:0};
  const f=notifFile(profile),cur=readCache(f),stamp=(now instanceof Date?now:new Date(now)).toISOString(),nowMs=(now instanceof Date?now:new Date(now)).getTime();
  const existing=Array.isArray(cur.events)?cur.events:[];
@@ -118,6 +118,13 @@ function recordNotifications({profile,db,newSeasonReadyTitles=[],ruDubReadyTitle
   if(newSeasonReadyTitles.includes(t)||ruDubReadyTitles.includes(t))continue;
   const it=findByTitle(t);
   pushEv({id:'rel:'+t+':'+stamp.slice(0,10),kind:'new_release',itemId:it?.id||null,title:t,detail:'Стало лучше качество',at:stamp,read:false});
+ }
+ const curY=new Date(nowMs).getFullYear();
+ for(const t of newFreshTitles.slice(0,3)){
+  const it=findByTitle(t);
+  if(it&&Number(it.year)>=curY){
+   pushEv({id:'fresh:'+t+':'+stamp.slice(0,10),kind:'new_release',itemId:it.id,title:t,detail:'Новинка в каталоге',at:stamp,read:false});
+  }
  }
  for(const x of (snap?.items||[])){
   if(!x.digitalReleaseDate||x.watched)continue;
@@ -157,5 +164,92 @@ function clearNotifications(profile){
  try{saveCache(f,next)}catch{}
  return {lastCheckedAt:next.lastCheckedAt,intervalHours:next.intervalHours,unreadCount:0,events:[]};
 }
-async function startAutoRefresh(opts,notify){let torrentSync=null;if(opts.db&&opts.alive?.()!==false){try{torrentSync=require("./torrent-card-sync.cjs").syncQueueToCards({db:opts.db})}catch{torrentSync={changed:false,status:"torrent-sync-error"}}}let feedScan=null;if(opts.db&&opts.profile&&opts.alive?.()!==false){try{feedScan=await require("./source-adapters.cjs").scanNewReleases({profile:opts.profile,db:opts.db,fetcher:opts.fetcher||fetch,alive:opts.alive,now:opts.now})}catch{feedScan={changed:false,status:"feed-scan-error"}}}let kpEnrich=null,kpDiscover=null,kpOpen=null,local=null,known=null;const kp=require("./kinopoisk-provider.cjs");if(opts.nativeImage&&kp.hasKey(opts.profile)&&opts.alive?.()!==false){try{kpEnrich=await kp.enrichCatalog(opts)}catch{kpEnrich={changed:false,status:'kp-error'}}try{kpDiscover=await kp.discoverNew(opts)}catch{kpDiscover={changed:false,status:'kp-discover-error'}}}if(opts.media&&opts.nativeImage){const e=require("./local-enrichment.cjs");try{local=e.importEmbedded(opts)}catch{local={changed:false,status:'local-import-error'}}if(opts.keyless)try{known=await e.enrichKnown(opts)}catch{known={changed:false,status:'metadata-error'}}}const r=await refreshSources(opts,()=>{});let identity=null;if(opts.media&&opts.keyless&&opts.alive?.()!==false)try{identity=await require("./local-identity.cjs").identifyLocal(opts)}catch{identity={changed:false,status:"identity-error"}}if(opts.nativeImage&&opts.keyless&&opts.alive?.()!==false)try{kpOpen=await require("./kp-open-enrichment.cjs").enrichOpenRussian({db:opts.db,profile:opts.profile,posterDir:opts.posterDir,nativeImage:opts.nativeImage,fetcher:opts.fetcher||fetch,now:opts.now,alive:opts.alive})}catch{kpOpen={changed:false,status:"kp-open-error"}}let imdbPosters=null;if(opts.nativeImage&&opts.keyless&&opts.alive?.()!==false)try{imdbPosters=await require("./imdb-poster-fallback.cjs").enrichMissingPosters({db:opts.db,profile:opts.profile,posterDir:opts.posterDir,nativeImage:opts.nativeImage,fetcher:opts.fetcher||fetch,now:opts.now,alive:opts.alive})}catch{imdbPosters={changed:false,status:"imdb-posters-error"}}let seasonCheck=null;if(opts.db&&opts.alive?.()!==false){try{seasonCheck=await require("./source-adapters.cjs").checkTrackedSeriesSeasons({db:opts.db,fetcher:opts.fetcher||fetch,alive:opts.alive,now:opts.now})}catch{seasonCheck={changed:false,status:"season-check-error",newSeasonReadyTitles:[]}}}const ts=torrentSync||{},fsn=feedScan||{},sc=seasonCheck||{},l=local||{},k=known||{},i=identity||{},ko=kpOpen||{},ip=imdbPosters||{},ke=kpEnrich||{},kd=kpDiscover||{};const newSeasonReadyTitles=Array.isArray(sc.newSeasonReadyTitles)?sc.newSeasonReadyTitles:[];const changedTitles=[...newSeasonReadyTitles,...(fsn.changedTitles||[]),...(fsn.ruDubReadyTitles||[])].filter(Boolean).slice(0,10);const ruDubReadyTitles=Array.isArray(fsn.ruDubReadyTitles)?fsn.ruDubReadyTitles:[];const notifications=recordNotifications({profile:opts.profile,db:opts.db,newSeasonReadyTitles,ruDubReadyTitles,changedTitles,now:opts.now||new Date()});const merged={...r,kpConfigured:kp.hasKey(opts.profile),changed:!!(r.changed||ts.changed||fsn.changed||sc.changed||l.changed||k.changed||i.changed||ko.changed||ip.changed||ke.changed||kd.changed),added:(r.added||0)+(kd.added||0)+(ts.created||0),updated:(r.updated||0)+(ts.linked||0)+(fsn.updated||0)+(sc.updated||0)+(l.updated||0)+(k.updated||0)+(i.updated||0)+(ko.updated||0)+(ip.updated||0)+(ke.updated||0),posters:(r.posters||0)+(l.posters||0)+(ko.posters||0)+(ip.posters||0)+(ke.posters||0)+(kd.posters||0),ratings:(r.ratings||0)+(i.ratings||0)+(ko.ratings||0)+(ke.ratings||0),requests:(r.requests||0)+(k.requests||0)+(i.requests||0)+(ko.requests||0)+(ip.requests||0)+(ke.requests||0)+(kd.requests||0),changedTitles,ruDubReadyTitles,newSeasonReadyTitles,notifications,seasonCheck,torrentSync,feedScan,local,known,identity,kpOpen,imdbPosters,kp:{enrich:kpEnrich,discover:kpDiscover}};if((ke.changed||kd.changed)&&(merged.status==="keyless-cached"||merged.status==="cached"||merged.status==="no-auth"))merged.status="kp-updated";else if((ts.changed||fsn.changed||sc.changed||l.changed||k.changed||i.changed||ko.changed||ip.changed)&&["keyless-cached","cached","no-auth"].includes(r.status))merged.status="keyless-updated";await notify(merged);return merged}
-module.exports={refresh,startAutoRefresh,findMatch,movie,readNotifications,recordNotifications,markNotificationsRead,clearNotifications};
+async function refreshTmdbFresh({db,profile,posterDir,nativeImage,fetcher=fetch,now=new Date(),alive=()=>true,force=false}){
+ if(!db?.load?.()||!profile||!alive())return {changed:false,added:0,updated:0,posters:0,newFreshTitles:[],status:'skipped'};
+ const cacheFile=path.join(profile,'auto-refresh.json'),old=readCache(cacheFile),ms=now.getTime(),yr=now.getFullYear();
+ if(!force&&old.lastTmdbFresh&&ms-Date.parse(old.lastTmdbFresh)>=0&&ms-Date.parse(old.lastTmdbFresh)<3*3600000)return {changed:false,added:0,updated:0,posters:0,newFreshTitles:[],status:'cached'};
+ const tm=require('./tmdb.cjs');
+ const fresh=await tm.discoverFresh({profile,fetcher,now});
+ const snap=db.load();
+ const findExisting=(c)=>snap.items.find(x=>x.kind===c.kind&&((c.tmdbId&&Number(x.tmdbId)===Number(c.tmdbId))||(c.imdbId&&x.imdbId===c.imdbId)||(Number(x.year)===c.year&&[x.title,x.originalTitle,x.localizedTitle].some(t=>t&&[c.title,c.originalTitle].some(v=>v&&norm(t)===norm(v))))));
+ const removed=(c)=>snap.history.some(h=>h.action==='removed'&&[c.title,c.originalTitle].some(t=>t&&norm(t)===norm(h.title)));
+ let added=0,updated=0,posters=0;
+ const created=[],newFreshTitles=[];
+ try{
+  for(const c of fresh.items){
+   if(!alive())break;
+   const existing=findExisting(c);
+   if(existing){
+    const before=JSON.stringify(existing);
+    if(vacant(existing.releaseDate)&&c.releaseDate)existing.releaseDate=c.releaseDate;
+    if(vacant(existing.tmdbId)&&c.tmdbId)existing.tmdbId=c.tmdbId;
+    if(c.tmdbRating!==null&&(existing.tmdbRating!==c.tmdbRating||existing.tmdbVotes!==c.tmdbVotes)){existing.tmdbRating=c.tmdbRating;existing.tmdbVotes=c.tmdbVotes}
+    if(c.isCartoon){existing.isCartoon=true;existing.facts={...(existing.facts||{}),animated:true,audience:existing.facts?.audience||'family',checkedAt:existing.facts?.checkedAt||now.toISOString()}}
+    if(vacant(existing.country)&&c.country)existing.country=c.country;
+    else if(typeof existing.country==='string'&&/Соедин[её]нные Штаты/.test(existing.country))existing.country=existing.country.replace(/Соедин[её]нные Штаты/g,'США');
+    if(JSON.stringify(existing)!==before)updated++;
+    continue;
+   }
+   if(removed(c))continue;
+   const preview={...c,imdb:null,kp:null};
+   const ev=evaluate(preview,snap.tasteProfile,{filmMinimum:snap.threshold,seriesMinimum:snap.seriesMin});
+   if(ev.lane==='reject')continue;
+   let iid=null;
+   try{iid=await tm.externalIds({profile,tmdbId:c.tmdbId,kind:c.kind,fetcher})}catch{}
+   if(iid&&snap.items.some(x=>x.kind===c.kind&&x.imdbId===iid))continue;
+   let poster=null;
+   if(c.posterPath&&nativeImage&&posterDir){
+    try{
+     const b=await read('https://image.tmdb.org/t/p/w500'+c.posterPath,fetcher,{Accept:'image/jpeg'},4*1024*1024,'image',AbortSignal.timeout(8000));
+     const im=nativeImage.createFromBuffer(b),{width,height}=im.getSize();
+     if(!im.isEmpty()&&width>=150&&height>=200&&width/height<=0.9){
+      const sc=Math.min(1,480/width,720/height);
+      const jpeg=im.resize({width:Math.round(width*sc),height:Math.round(height*sc)}).toJPEG(82);
+      if(dimensions(jpeg)&&jpeg.length<=500000){
+       const pid=randomUUID(),pf=path.join(posterDir,pid+'.jpg');
+       fs.writeFileSync(pf,jpeg,{flag:'wx'});created.push(pf);
+       poster={id:pid,source:'TMDB',sourcePage:`https://www.themoviedb.org/${c.kind==='Сериал'?'tv':'movie'}/${c.tmdbId}`,imageUrl:'https://image.tmdb.org/t/p/w500'+c.posterPath,importedAt:now.toISOString(),personalOnly:true};
+       posters++;
+      }
+     }
+    }catch{}
+   }
+   const entry={
+    id:randomUUID(),
+    title:c.title,
+    localizedTitle:c.localizedTitle||c.title,
+    originalTitle:c.originalTitle||c.title,
+    year:c.year,
+    releaseDate:c.releaseDate||null,
+    kind:c.kind,
+    imdb:null,
+    kp:null,
+    tmdbId:c.tmdbId,
+    imdbId:iid||null,
+    tmdbRating:c.tmdbRating,
+    tmdbVotes:c.tmdbVotes,
+    synopsis:c.synopsis||'',
+    genre:c.genre||'',
+    country:c.country||'',
+    isCartoon:Boolean(c.isCartoon),
+    ...(c.isCartoon?{facts:{animated:true,audience:'family',checkedAt:now.toISOString()}}:{}),
+    watched:false,
+    favorite:false,
+    source:'Новинки TMDB',
+    newReleaseAt:now.toISOString(),
+    ...(poster?{poster}:{})
+   };
+   snap.items.unshift(entry);
+   added++;
+   if(c.year>=yr-1&&newFreshTitles.length<5)newFreshTitles.push(entry.localizedTitle||entry.title);
+  }
+  if(added||updated)db.save(snap,snap.revision);
+  saveCache(cacheFile,{...readCache(cacheFile),lastTmdbFresh:now.toISOString()});
+  return {changed:added>0||updated>0,added,updated,posters,found:fresh.items.length,newFreshTitles,status:added?'tmdb-fresh-added':updated?'tmdb-fresh-updated':'tmdb-fresh-up-to-date'};
+ }catch(e){
+  for(const f of created)try{fs.unlinkSync(f)}catch{}
+  return {changed:false,added:0,updated:0,posters:0,newFreshTitles:[],status:'tmdb-fresh-error',error:String(e.message||e)};
+ }
+}
+async function startAutoRefresh(opts,notify){const fetcher=opts.fetcher||fetch,force=Boolean(opts.force);let torrentSync=null;if(opts.db&&opts.alive?.()!==false){try{torrentSync=require("./torrent-card-sync.cjs").syncQueueToCards({db:opts.db})}catch{torrentSync={changed:false,status:"torrent-sync-error"}}}let tmdbFresh=null;if(opts.db&&opts.profile&&opts.alive?.()!==false){try{tmdbFresh=await refreshTmdbFresh({...opts,fetcher,force})}catch(e){tmdbFresh={changed:false,added:0,updated:0,posters:0,newFreshTitles:[],status:"tmdb-fresh-error",error:String(e.message||e)}}}let feedScan=null;if(opts.db&&opts.profile&&opts.alive?.()!==false){try{feedScan=await require("./source-adapters.cjs").scanNewReleases({profile:opts.profile,db:opts.db,fetcher,alive:opts.alive,now:opts.now})}catch{feedScan={changed:false,status:"feed-scan-error"}}}let kpEnrich=null,kpDiscover=null,kpOpen=null,local=null,known=null;const kp=require("./kinopoisk-provider.cjs");if(opts.nativeImage&&kp.hasKey(opts.profile)&&opts.alive?.()!==false){try{kpDiscover=await kp.discoverNew({...opts,fetcher,force})}catch{kpDiscover={changed:false,status:'kp-discover-error'}}try{kpEnrich=await kp.enrichCatalog({...opts,fetcher,force})}catch{kpEnrich={changed:false,status:'kp-error'}}}if(opts.media&&opts.nativeImage){const e=require("./local-enrichment.cjs");try{local=e.importEmbedded(opts)}catch{local={changed:false,status:'local-import-error'}}if(opts.keyless)try{known=await e.enrichKnown({...opts,fetcher})}catch{known={changed:false,status:'metadata-error'}}}const r=await refreshSources({...opts,fetcher},()=>{});let identity=null;if(opts.media&&opts.keyless&&opts.alive?.()!==false)try{identity=await require("./local-identity.cjs").identifyLocal({...opts,fetcher})}catch{identity={changed:false,status:"identity-error"}}if(opts.nativeImage&&opts.keyless&&opts.alive?.()!==false)try{kpOpen=await require("./kp-open-enrichment.cjs").enrichOpenRussian({db:opts.db,profile:opts.profile,posterDir:opts.posterDir,nativeImage:opts.nativeImage,fetcher,now:opts.now,alive:opts.alive})}catch{kpOpen={changed:false,status:"kp-open-error"}}let imdbPosters=null;if(opts.nativeImage&&opts.keyless&&opts.alive?.()!==false)try{imdbPosters=await require("./imdb-poster-fallback.cjs").enrichMissingPosters({db:opts.db,profile:opts.profile,posterDir:opts.posterDir,nativeImage:opts.nativeImage,fetcher,now:opts.now,alive:opts.alive})}catch{imdbPosters={changed:false,status:"imdb-posters-error"}}let seasonCheck=null;if(opts.db&&opts.alive?.()!==false){try{seasonCheck=await require("./source-adapters.cjs").checkTrackedSeriesSeasons({db:opts.db,fetcher,alive:opts.alive,now:opts.now})}catch{seasonCheck={changed:false,status:"season-check-error",newSeasonReadyTitles:[]}}}const tf=tmdbFresh||{},ts=torrentSync||{},fsn=feedScan||{},sc=seasonCheck||{},l=local||{},k=known||{},i=identity||{},ko=kpOpen||{},ip=imdbPosters||{},ke=kpEnrich||{},kd=kpDiscover||{};const newSeasonReadyTitles=Array.isArray(sc.newSeasonReadyTitles)?sc.newSeasonReadyTitles:[];const changedTitles=[...newSeasonReadyTitles,...(fsn.changedTitles||[]),...(fsn.ruDubReadyTitles||[])].filter(Boolean).slice(0,10);const ruDubReadyTitles=Array.isArray(fsn.ruDubReadyTitles)?fsn.ruDubReadyTitles:[];const newFreshTitles=[...(tf.newFreshTitles||[]),...(kd.addedTitles||[])].filter(Boolean).slice(0,5);const notifications=recordNotifications({profile:opts.profile,db:opts.db,newSeasonReadyTitles,ruDubReadyTitles,changedTitles,newFreshTitles,now:opts.now||new Date()});const merged={...r,kpConfigured:kp.hasKey(opts.profile),changed:!!(r.changed||tf.changed||ts.changed||fsn.changed||sc.changed||l.changed||k.changed||i.changed||ko.changed||ip.changed||ke.changed||kd.changed),added:(r.added||0)+(tf.added||0)+(kd.added||0)+(ts.created||0),updated:(r.updated||0)+(tf.updated||0)+(ts.linked||0)+(fsn.updated||0)+(sc.updated||0)+(l.updated||0)+(k.updated||0)+(i.updated||0)+(ko.updated||0)+(ip.updated||0)+(ke.updated||0),posters:(r.posters||0)+(tf.posters||0)+(l.posters||0)+(ko.posters||0)+(ip.posters||0)+(ke.posters||0)+(kd.posters||0),ratings:(r.ratings||0)+(i.ratings||0)+(ko.ratings||0)+(ke.ratings||0),requests:(r.requests||0)+(k.requests||0)+(i.requests||0)+(ko.requests||0)+(ip.requests||0)+(ke.requests||0)+(kd.requests||0),changedTitles,ruDubReadyTitles,newSeasonReadyTitles,newFreshTitles,notifications,seasonCheck,tmdbFresh,torrentSync,feedScan,local,known,identity,kpOpen,imdbPosters,kp:{enrich:kpEnrich,discover:kpDiscover}};if((ke.changed||kd.changed)&&(merged.status==="keyless-cached"||merged.status==="cached"||merged.status==="no-auth"))merged.status="kp-updated";else if((tf.changed||ts.changed||fsn.changed||sc.changed||l.changed||k.changed||i.changed||ko.changed||ip.changed)&&["keyless-cached","cached","no-auth"].includes(r.status))merged.status="keyless-updated";await notify(merged);return merged}
+module.exports={refresh,refreshTmdbFresh,startAutoRefresh,findMatch,movie,readNotifications,recordNotifications,markNotificationsRead,clearNotifications};

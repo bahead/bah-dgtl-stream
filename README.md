@@ -15,14 +15,14 @@
 **Personal torrent cinema for Windows & macOS — smart taste picks, progressive TorrServer playback, 7 handcrafted skins, zero ads, local-first.**
 
 <p>
-  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.0.0"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=release" alt="Release"></a>
+  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=release" alt="Release"></a>
   <a href="https://github.com/bahead/bah-dgtl-stream/releases"><img src="https://img.shields.io/github/downloads/bahead/bah-dgtl-stream/total?style=flat-square&color=222730&label=downloads" alt="Downloads"></a>
   <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-1e222a?style=flat-square" alt="Platforms">
   <img src="https://img.shields.io/badge/TorrServer-MatriX.152%20(GPL--3.0)-3a463f?style=flat-square" alt="TorrServer GPL-3.0">
   <img src="https://img.shields.io/badge/data-local--first-2d6a4f?style=flat-square" alt="Local-First">
 </p>
 
-[Download v1.0.0](#-download) · [Live Preview](#-live-preview) · [Visual Tour](#-visual-tour) · [How It Works](#-how-it-works) · [Install Guide](#-installation--first-run)
+[Download v1.1.0](#-download) · [What's New](#-whats-new-in-v110) · [Live Preview](#-live-preview) · [Visual Tour](#-visual-tour) · [How It Works](#-how-it-works) · [Install Guide](#-installation--first-run)
 
 </div>
 
@@ -30,23 +30,30 @@
 
 ## 📦 Download
 
-Pre-built native binaries from [**Release v1.0.0**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.0.0) (built automatically via GitHub Actions):
+Pre-built native binaries from [**Release v1.1.0**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.0) (built automatically via GitHub Actions):
 
 | Platform | Architecture | Download | Size | SHA-256 |
 | :--- | :--- | :--- | :---: | :--- |
-| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg) | 138.1 MB | `ce502355…cb02c2f` |
-| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg) | 142.9 MB | `12f4b4e7…369b02b` |
-| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.0.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.0.0/BAH.DGTL-STREAM-v1.0.0-win-x64.exe) | 123.4 MB | `832fd382…b3c9b3` |
+| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg) | *building…* | *pending* |
+| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg) | *building…* | *pending* |
+| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-win-x64.exe) | *building…* | *pending* |
 
 <details>
 <summary>Full SHA-256 checksums</summary>
 
 ```text
-ce5023557889abda0404c1db42834586132a94b8485e7d70759004c72cb02c2f  BAH.DGTL-STREAM-v1.0.0-mac-arm64.dmg
-12f4b4e7018fede7f893dda2656a238e419916bd22b2b0ef553909abd369b02b  BAH.DGTL-STREAM-v1.0.0-mac-x64.dmg
-832fd382b6db0ca102a8a20b5cdb3538dc4f902fade34d4be5e4d20bd4b3c9b3  BAH.DGTL-STREAM-v1.0.0-win-x64.exe
+pending GitHub Actions build for v1.1.0
 ```
 </details>
+
+---
+
+## 🆕 What's New in v1.1.0
+
+- **Automatic fresh releases discovery** — pulls new trending movies, series, and animated features (2025–2026+) from TMDB and Kinopoisk automatically, enriching posters, release dates, and KP/IMDb ratings right into *To Watch* instead of hiding them.
+- **Refined Liquid Light & Liquid Dark skins** — pearl Soft UI (`#e9ebf0`) and deep navy (`#181a24` + `#4a88ff`), clean directional shadows on light posters (zero white halo), raised KP/IMDb pills, recessed genre exclusion states, and crisp dark hover docks (`Watch / ✓ / ✕ / ★`).
+- **Cleaner horizontal motion** — directional left/right transitions for Hero and stills lightbox, edge-click navigation on the Hero poster, and instant UI clicks without loader flashes or blurring overlays.
+- **Better catalog sorting** — released fresh hits sit above future announcements, cartoons are cleanly routed to *Cartoons*, and *Ruby* skin header overlap is fixed.
 
 ---
 
@@ -80,7 +87,7 @@ Most media tools either drown you in cluttered tracker pages or require hours of
 | Liquid Light | Liquid Dark |
 | :---: | :---: |
 | <img src="assets/screens/light-home.png" alt="Liquid Light Home"> | <img src="assets/screens/dark-home.png" alt="Liquid Dark Home"> |
-| *Pearl-sage soft neumorphism with crisp top-left highlight* | *Velvety matte graphite for late-night viewing* |
+| *Pearl Soft UI with crisp directional shadows (zero white halo)* | *Deep navy-blue neumorphism with electric accent glow* |
 
 | Compact List & Custom Menus | Rich Film Card & 1–10 Equalizer |
 | :---: | :---: |
@@ -110,7 +117,7 @@ flowchart LR
 ## 🚀 Installation & First Run
 
 ### Windows (`x64` Portable)
-1. Download `BAH.DGTL-STREAM-v1.0.0-win-x64.exe`.
+1. Download `BAH.DGTL-STREAM-v1.1.0-win-x64.exe`.
 2. Double-click to run — **no installer required**.
 3. If Windows SmartScreen appears (unsigned open build), click **More info → Run anyway**.
 

@@ -339,8 +339,15 @@ const BAH_TASTE = {
   if(x.watched)return {lane:'watched',score:0,reasons:['Уже просмотрено'],threshold,matchedDirectors:[],matchedActors:[]};
   const names=(s,a,find)=>find(String(s??''),a);const directors=names(x.director,p.directors,directorHits), actors=names(x.actors,p.actors,actorHits);
   if(matches(x.country,r.excludeCountries).length&&!directors.length)return {lane:'reject',score:0,reasons:['Исключённая страна производства'],threshold,matchedDirectors:[],matchedActors:[]};
-  if(x.kind==='Сериал'&&matches(x.country,NON_PRIORITY_SERIES_COUNTRIES).length&&!((typeof x.kp==='number'&&x.kp>=7.7)&&(typeof x.imdb==='number'&&x.imdb>=7.8))){
-   return {lane:'reject',score:0,reasons:['Сериал вне приоритетного региона (нужны КП ≥ 7.7 и IMDb ≥ 7.8)'],threshold,matchedDirectors:[],matchedActors:[]};
+  const curY=new Date().getFullYear(),todayIso=new Date().toISOString().slice(0,10);
+  const tmdbVal=typeof x.tmdbRating==='number'&&Number.isFinite(x.tmdbRating)&&x.tmdbRating>=0&&x.tmdbRating<=10?x.tmdbRating:null;
+  const tmdbVotes=Number(x.tmdbVotes||0);
+  const isRecentReleased=Number(x.year)>=curY-1&&Number(x.year)<=curY&&!(x.releaseDate&&x.releaseDate>todayIso);
+  const tmdbOk=tmdbVal!==null&&tmdbVal>=threshold&&tmdbVotes>=40;
+  if(x.kind==='Сериал'&&matches(x.country,NON_PRIORITY_SERIES_COUNTRIES).length){
+   const strictPass=(typeof x.kp==='number'&&x.kp>=7.7)&&(typeof x.imdb==='number'&&x.imdb>=7.8);
+   const freshPass=isRecentReleased&&(matches(x.country,r.boostCountries).length||(typeof x.kp==='number'&&x.kp>=7.8)||(typeof x.imdb==='number'&&x.imdb>=7.9)||(tmdbVal!==null&&tmdbVal>=8.0&&tmdbVotes>=100));
+   if(!strictPass&&!freshPass)return {lane:'reject',score:0,reasons:['Сериал вне приоритетного региона (нужны КП ≥ 7.7 и IMDb ≥ 7.8)'],threshold,matchedDirectors:[],matchedActors:[]};
   }
   if(rating.some(v=>v!==null&&v<threshold))return {lane:'reject',score:0,reasons:['Один из рейтингов ниже '+threshold],threshold,matchedDirectors:[],matchedActors:[]};
   const top=names([x.director,x.actors].join(','),p.topPeople||[],topHits);if(top.length){score+=w.director;reasons.push('Любимые: '+top.join(', '))}
@@ -373,15 +380,26 @@ const BAH_TASTE = {
     else if(clamped>0)reasons.push('Совпадает с твоими высокими оценками');
    }
   }
+  const hasAnyRating=rating.some(v=>v!==null);
   if(rating.every(v=>v!==null)){score+=(Math.min(...rating)-threshold)*w.rating;reasons.push('Оба рейтинга прошли порог')}
   const wait=decision==='ждать качества'||/^(cam(?:rip)?|ts(?:rip)?|hdts|telesync)$/i.test(String(x.videoQuality??'').trim())||['любительская','неподходящая'].includes(norm(x.audioQuality));
   if(wait)reasons.push('Ждать качества видео/озвучки');
-  if(rating.some(v=>v===null))return {lane:'review',score,reasons:[...reasons,'Нет подтверждённого рейтинга'],threshold,wait,matchedDirectors:directors,matchedActors:actors};
+  if(rating.some(v=>v===null)){
+   if(isRecentReleased&&(hasAnyRating||tmdbOk)){
+    const bestRating=x.kp??x.imdb??tmdbVal;
+    const srcLabel=typeof x.kp==='number'?'КП':typeof x.imdb==='number'?'IMDb':'TMDB';
+    score+=(bestRating-threshold)*w.rating;
+    reasons.push('Свежий релиз · подтверждён по '+srcLabel);
+    if(wait)return {lane:'wait',score,reasons,threshold,matchedDirectors:directors,matchedActors:actors};
+    return {lane:score>=w.priority?'priority':'normal',score,reasons,threshold,matchedDirectors:directors,matchedActors:actors};
+   }
+   return {lane:'review',score,reasons:[...reasons,'Нет подтверждённого рейтинга'],threshold,wait,matchedDirectors:directors,matchedActors:actors};
+  }
   if(wait)return {lane:'wait',score,reasons,threshold,matchedDirectors:directors,matchedActors:actors};
   return {lane:score>=w.priority?'priority':'normal',score,reasons,threshold,matchedDirectors:directors,matchedActors:actors};
  }
  const qualityLabel=q=>{const s=String(q||'').trim();return !s?'':/^(TS|TC|CAM|HDTS|TSRip|CAMRip|Telesync|Telecine)$/i.test(s)?'Экранка':/WEB|HDRip/i.test(s)?'Цифровая копия':/BD|Blu/i.test(s)?'С диска':/TV/i.test(s)?'Из эфира':s};
- const isFamily=x=>x.familyOverride?x.familyOverride==='yes':x.facts?.audience==='family';
+ const isFamily=x=>x.familyOverride?x.familyOverride==='yes':(x.facts?.audience==='family'||Boolean(x.isCartoon)||Boolean(x.facts?.animated)||/(?:^|,\s*)мультфильм\b/i.test(String(x.genre||'')));
  root.BAHTaste={isFamily,qualityLabel,data:BAH_TASTE,evaluate,buildLearnedProfile,matchPerson,normalizeGenres};
  if(typeof module!=='undefined')module.exports=root.BAHTaste;
 })(typeof globalThis!=='undefined'?globalThis:window);
