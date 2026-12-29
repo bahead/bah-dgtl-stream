@@ -1,18 +1,23 @@
 {
   "name": "bah-dgtl-stream",
   "productName": "BAH.DGTL STREAM",
-  "version": "1.1.0",
+  "version": "1.1.3",
   "description": "Персональный торрент-кинотеатр BAH.DGTL STREAM",
   "main": "main.js",
   "build": {
     "appId": "ru.bah.stream",
     "productName": "BAH.DGTL STREAM",
     "asar": true,
+    "asarUnpack": [
+      "stream.ico",
+      "stream-icon.png"
+    ],
     "directories": {
       "output": "dist"
     },
     "files": [
       "**/*",
+      "!android/**",
       "!bin/**",
       "!dist/**",
       "!.github/**",
@@ -29,11 +34,12 @@
       "target": [
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
-      "icon": "stream.ico",
-      "signAndEditExecutable": false
+      "icon": "stream.ico"
     },
     "portable": {
       "artifactName": "BAH.DGTL-STREAM-v${version}-win-x64.exe"
@@ -47,7 +53,10 @@
       "target": [
         {
           "target": "dmg",
-          "arch": ["arm64", "x64"]
+          "arch": [
+            "arm64",
+            "x64"
+          ]
         }
       ],
       "artifactName": "BAH.DGTL-STREAM-v${version}-mac-${arch}.${ext}"

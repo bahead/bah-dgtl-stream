@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <title>BAH.DGTL STREAM</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body data-theme="liquid-light">
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" opacity="0.12"/>
+            <path d="M12.2 9.4L23.2 16L12.2 22.6V9.4Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">BAH.DGTL <span>STREAM</span></div>
+          <div class="brand-sub" id="engine-status">Движок запускается…</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="search-box">
+          <input id="search-input" type="search" placeholder="Поиск фильмов и сериалов…" autocomplete="off">
+          <button id="search-clear" class="icon-btn hidden" type="button" aria-label="Очистить">✕</button>
+        </div>
+        <button id="btn-theme" class="pill-btn swatch-btn" type="button" title="Сменить тему" aria-label="Сменить тему">
+          <span class="swatch-dot"></span>
+          <span class="theme-label">Liquid</span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="tabs" id="nav-tabs" aria-label="Разделы">
+      <button type="button" class="tab active" data-tab="movies">Новинки</button>
+      <button type="button" class="tab" data-tab="tv">Сериалы</button>
+      <button type="button" class="tab" data-tab="cartoons">Мультфильмы</button>
+      <button type="button" class="tab" data-tab="favorites">Избранное</button>
+      <button type="button" class="tab" data-tab="watched">Просмотрено</button>
+      <button type="button" class="tab" data-tab="settings">Настройки</button>
+    </nav>
+
+    <main class="main-content" id="main-content">
+      <section class="hero hidden" id="hero">
+        <img class="hero-bg" id="hero-bg" alt="">
+        <div class="hero-shade"></div>
+        <div class="hero-body">
+          <div class="hero-kicker" id="hero-kicker">Выбор дня</div>
+          <h1 class="hero-title" id="hero-title"></h1>
+          <div class="hero-meta" id="hero-meta"></div>
+          <p class="hero-desc" id="hero-desc"></p>
+          <div class="hero-actions">
+            <button type="button" class="btn-primary" id="hero-watch">▶ Смотреть</button>
+            <button type="button" class="btn-neu" id="hero-more">Подробнее</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="section-head">
+        <h2 id="section-title">Свежие фильмы и хиты</h2>
+        <span class="section-count" id="section-count"></span>
+      </div>
+
+      <div class="grid" id="catalog-grid"></div>
+      <div class="empty hidden" id="empty-state"></div>
+
+      <section class="settings-panel hidden" id="settings-panel">
+        <div class="neu-card setting-group">
+          <h3>Качество и размер по умолчанию</h3>
+          <p class="muted">Компактные 1080p релизы стартуют быстрее на ТВ, проекторах и мобильном интернете.</p>
+          <div class="segmented" id="size-mode-group">
+            <button type="button" data-size="compact" class="seg-btn active">До 5 ГБ · 1080p</button>
+            <button type="button" data-size="4k" class="seg-btn">Максимум 4K HDR</button>
+          </div>
+        </div>
+
+        <div class="neu-card setting-group">
+          <h3>Минимальный рейтинг подборки</h3>
+          <div class="threshold-row">
+            <input type="range" id="threshold-range" min="4" max="8" step="0.5" value="5.5">
+            <span class="pill-badge" id="threshold-val">5.5+</span>
+          </div>
+        </div>
+
+        <div class="neu-card setting-group">
+          <h3>Тема оформления</h3>
+          <div class="theme-grid" id="theme-grid">
+            <button type="button" class="theme-choice" data-theme-pick="liquid-light">
+              <span class="swatch-preview sw-light"></span>Liquid Light
+            </button>
+            <button type="button" class="theme-choice" data-theme-pick="liquid-dark">
+              <span class="swatch-preview sw-dark"></span>Liquid Dark
+            </button>
+            <button type="button" class="theme-choice" data-theme-pick="obsidian">
+              <span class="swatch-preview sw-obsidian"></span>Obsidian
+            </button>
+            <button type="button" class="theme-choice" data-theme-pick="noir">
+              <span class="swatch-preview sw-noir"></span>Noir
+            </button>
+          </div>
+        </div>
+
+        <div class="neu-card setting-group">
+          <h3>Озвучки (жёсткий фильтр)</h3>
+          <p class="muted">Включён строгий фильтр <strong>0% UKR</strong> и приоритет студий: Red Head Sound / Пифагор / Невафильм / Лицензия &gt; LostFilm / HDRezka / Кубик в кубе.</p>
+          <div class="status-line">Версия приложения: <strong>v1.1.3</strong> · TorrServer MatriX.152 · Автономно</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Film / Series detail modal -->
+    <div class="modal-backdrop hidden" id="detail-modal">
+      <div class="modal-card" role="dialog" aria-modal="true">
+        <button type="button" class="modal-close" id="modal-close" aria-label="Закрыть">✕</button>
+        <div class="modal-hero">
+          <img id="modal-backdrop-img" alt="">
+          <div class="modal-hero-grad"></div>
+        </div>
+        <div class="modal-body">
+          <div class="modal-top">
+            <img class="modal-poster" id="modal-poster" alt="">
+            <div class="modal-info">
+              <h2 id="modal-title"></h2>
+              <div class="modal-meta" id="modal-meta"></div>
+              <div class="rating-row" id="modal-ratings"></div>
+              <div class="genre-row" id="modal-genres"></div>
+            </div>
+          </div>
+
+          <p class="modal-overview" id="modal-overview"></p>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-primary btn-watch-main" id="modal-watch">▶ Смотреть</button>
+            <button type="button" class="btn-neu modal-mini" id="modal-fav" title="Избранное">☆</button>
+            <button type="button" class="btn-neu modal-mini" id="modal-watched" title="Просмотрено">✓</button>
+            <button type="button" class="btn-neu modal-mini" id="modal-hide" title="Скрыть">✕</button>
+          </div>
+
+          <div class="personal-rate">
+            <span>Моя оценка</span>
+            <div class="eq-bars" id="modal-eq"></div>
+            <strong id="modal-rate-val">—</strong>
+          </div>
+
+          <!-- Series selector -->
+          <div class="series-box hidden" id="series-box">
+            <div class="sub-head">Сезоны и серии</div>
+            <div class="chips-row" id="season-chips"></div>
+            <div class="episodes-list" id="episodes-list"></div>
+          </div>
+
+          <!-- Releases accordion -->
+          <div class="releases-box">
+            <button type="button" class="releases-toggle" id="releases-toggle">
+              <span class="rel-title-wrap">
+                <svg class="wave-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M4 12v0M8 8v8M12 5v14M16 9v6M20 12v0"/>
+                </svg>
+                Озвучки и качество
+              </span>
+              <span class="pill-count" id="releases-count">—</span>
+            </button>
+            <div class="releases-list" id="releases-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stream buffering overlay -->
+    <div class="buffer-overlay hidden" id="buffer-overlay">
+      <div class="buffer-card">
+        <div class="spinner"></div>
+        <div class="buffer-title" id="buffer-title">Подключаем пиры…</div>
+        <div class="buffer-sub" id="buffer-sub">TorrServer подготавливает поток</div>
+        <button type="button" class="btn-neu" id="buffer-cancel">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

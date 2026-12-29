@@ -477,7 +477,7 @@
         badges.append(leftB);
 
         const rightB = make('div', undefined, 'cover-rating-stack');
-        if (typeof x.kp === 'number') rightB.append(scoreTag('К', x.kp, 'is-kp'));
+        if (typeof x.kp === 'number') rightB.append(scoreTag('КП', x.kp, 'is-kp'));
         if (typeof x.imdb === 'number') rightB.append(scoreTag('IMDb', x.imdb, 'is-imdb'));
         if (rightB.childNodes.length) badges.append(rightB);
 
@@ -1093,9 +1093,12 @@
       why.textContent = [x.top250 ? 'Топ-250 · № ' + x.top250 : '', ...aw].filter(Boolean).join(' · ') || String(x.actors || '').split(',').slice(0, 3).join(',');
       if (x.top250 || aw.length) why.classList.add('is-honor');
       const marks = make('span', undefined, 'film-row-marks');
-      for (const [cls, label, val] of [['is-kp', 'К', x.kp], ['is-imdb', 'IMDb', x.imdb]]) {
+      const KP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 3h4v18h-4V3zm5.2 9L15.8 3h4.2l-6.1 7.2 7.2-1.8v3.1l-7.2 1.2 7.2 1.6v3.1l-7.2-2.2 6.1 5.8h-4.2L9.4 12z"/></svg>';
+      for (const [cls, label, val] of [['is-kp', 'КП', x.kp], ['is-imdb', 'IMDb', x.imdb]]) {
         const m = make('span', undefined, 'film-row-mark');
-        m.append(make('i', label, 'svc-mark ' + cls), make('b', typeof val === 'number' ? val.toFixed(1) : '—'));
+        const ico = make('i', cls === 'is-kp' ? '' : label, 'svc-mark ' + cls);
+        if (cls === 'is-kp') ico.innerHTML = KP_SVG;
+        m.append(ico, make('b', typeof val === 'number' ? val.toFixed(1) : '—'));
         marks.append(m);
       }
       const q = make('span', x.waitRuAudio ? 'Ждём озвучку' : T.qualityLabel(x.videoQuality) || '', 'film-row-quality');
@@ -1221,7 +1224,7 @@
 
       const ratingStack = make('div', undefined, 'cover-rating-stack');
       if (typeof x.kp === 'number') {
-        const kpTag = scoreTag('К', x.kp, 'is-kp');
+        const kpTag = scoreTag('КП', x.kp, 'is-kp');
         if (x.kp >= 7) kpTag.classList.add('is-good');
         ratingStack.append(kpTag);
       }

@@ -388,8 +388,22 @@
     const api = window.streamSources;
     if (!api) return;
 
+    const fmtResumeTime = (sec) => {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+      return (h ? h + ':' : '') + String(m).padStart(h ? 2 : 1, '0') + ':' + String(r).padStart(2, '0');
+    };
+    const btihOf = (mag) => { const m = String(mag || '').match(/urn:btih:([a-f0-9]{40}|[a-z2-7]{32})/i); return m ? m[1].toLowerCase() : ''; };
+    const WAVE_SVG = '<svg class="ui-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.5v3"/></svg>';
+    const setReleasesHead = (sumEl, textStr, countNum = 0) => {
+      sumEl.innerHTML = WAVE_SVG;
+      sumEl.append(make('span', textStr, 'release-sum-label'));
+      if (countNum > 0) sumEl.append(make('span', String(countNum), 'release-count-pill'));
+    };
+
     const fold = make('details', undefined, 'film-alt-releases');
-    const foldSum = make('summary', seasonNumber ? `Раздачи · Сезон ${seasonNumber}…` : 'Другие озвучки и качества…');
+    const foldSum = make('summary');
+    setReleasesHead(foldSum, seasonNumber ? `Озвучки · Сезон ${seasonNumber}` : 'Озвучки и качество');
     fold.append(foldSum);
     const body = make('div', undefined, 'film-releases-list');
     const hint = make('p', seasonNumber ? `Ищу русские раздачи для ${seasonNumber} сезона…` : 'Ищу русские раздачи…', 'film-releases-hint');
@@ -426,37 +440,47 @@
         const activeCount = Number(res?.activeSearchSources || 0);
 
         if (!activeCount) {
-          foldSum.textContent = 'Источники поиска';
+          setReleasesHead(foldSum, 'Источники поиска', 0);
           hint.textContent = 'Подключи русские источники (NNM-Club, RuTor) в «Настройках → Источники».';
           return;
         }
 
         if (!allRu.length) {
-          foldSum.textContent = 'Другие озвучки (пока нет)';
+          setReleasesHead(foldSum, 'Озвучки и качество · пока нет', 0);
           hint.textContent = hiddenNonRu > 0
-            ? `Русской озвучки пока нет (в сети найдено только в оригинале/других языках: ${hiddenNonRu}).`
+            ? `Русской озвучки пока нет (скрыто оригиналов и укр.: ${hiddenNonRu}).`
             : 'Русских раздач пока не найдено.';
           const btnCfg = button('Настройки источников', () => { close(); go('Источники'); }, 'film-tool-pill');
           body.append(btnCfg);
           return;
         }
 
-        foldSum.textContent = `Другие озвучки и качества (${allRu.length})`;
+        setReleasesHead(foldSum, seasonNumber ? `Озвучки · Сезон ${seasonNumber}` : 'Озвучки и качество', allRu.length);
         hint.textContent = goodList.length
-          ? 'Выбрано лучшее доступное качество с русской озвучкой:'
+          ? 'Отсортировано по качеству озвучки и быстрому запуску:'
           : 'Хорошего качества пока нет — найдена экранка с русской озвучкой:';
+        if (!window.__streamReleasesCache) window.__streamReleasesCache = new Map();
+        if (x.id) window.__streamReleasesCache.set(x.id, allRu);
 
-        for (const rel of allRu.slice(0, 8)) {
-          const row = make('div', undefined, 'release-row' + (rel.tier === 'wait-quality' ? ' is-bad-quality' : ''));
+        const savedRes = window.StreamWatch?.getResume?.(x.id, seasonNumber, null);
+        const savedHash = savedRes?.magnet ? btihOf(savedRes.magnet) : '';
+
+        for (const rel of allRu.slice(0, 10)) {
+          const isResumed = Boolean(savedHash && rel.magnet && btihOf(rel.magnet) === savedHash && savedRes?.pos >= 10);
+          const row = make('div', undefined, 'release-row' + (rel.tier === 'wait-quality' ? ' is-bad-quality' : '') + (isResumed ? ' is-resumed' : ''));
           const info = make('div', undefined, 'release-info');
           info.append(make('strong', makeCleanTitle(rel)));
 
           const badges = make('div', undefined, 'release-badges');
+          if (isResumed) badges.append(make('span', `Смотрели здесь · ${fmtResumeTime(savedRes.pos)}`, 'release-badge is-resumed'));
+          if (rel.studioTier === 'S') badges.append(make('span', 'Топ-дубляж', 'release-badge release-audio-ru'));
+          else if (rel.studioTier === 'A') badges.append(make('span', 'Студийная', 'release-badge release-audio-ru'));
+          if (rel.qualityTag) badges.append(make('span', rel.qualityTag, 'release-badge is-quality'));
           if (rel.sizeBytes) badges.append(make('span', fmtSize(rel.sizeBytes), 'release-badge'));
-          if (Number.isFinite(rel.seeders)) badges.append(make('span', 'Сиды: ' + rel.seeders, 'release-badge'));
+          if (Number.isFinite(rel.seeders)) badges.append(make('span', 'Сиды ' + rel.seeders, 'release-badge'));
           if (rel.sourceName) {
             const shortSrc = String(rel.sourceName).split('·')[0].trim();
-            badges.append(make('span', shortSrc, 'release-badge'));
+            badges.append(make('span', shortSrc, 'release-badge is-src'));
           }
           info.append(badges);
 
@@ -467,7 +491,19 @@
               await api.enqueue({ release: rel, itemId: x.id });
               window.dispatchEvent(new Event('stream-catalog-refresh'));
               if (window.StreamWatch) {
-                await window.StreamWatch.play({ itemId: x.id, magnet: rel.magnet });
+                await window.StreamWatch.play({
+                  itemId: x.id,
+                  magnet: rel.magnet,
+                  altReleases: allRu,
+                  seasonNumber,
+                  releaseMeta: {
+                    qualityTag: rel.qualityTag || '',
+                    audioTag: rel.audioTag || '',
+                    studioLabel: rel.studioLabel || '',
+                    sizeBytes: rel.sizeBytes || null,
+                    sourceName: rel.sourceName || ''
+                  }
+                });
                 return;
               }
               setBtnContent(watchRelBtn, 'check', 'В очереди');
@@ -475,8 +511,8 @@
               watchRelBtn.disabled = false;
               if (setStatus) setStatus('Не удалось запустить: ' + err.message);
             }
-          }, rel.tier === 'recommended' ? 'primary release-enqueue' : 'release-enqueue');
-          setBtnContent(watchRelBtn, 'play', 'Смотреть', true);
+          }, (isResumed || rel.tier === 'recommended') ? 'primary release-enqueue' : 'release-enqueue');
+          setBtnContent(watchRelBtn, 'play', isResumed ? 'Продолжить' : 'Смотреть', true);
           row.append(info, watchRelBtn);
           body.append(row);
         }
@@ -622,8 +658,11 @@
         ['Кинопоиск', x.kp, x.kpVotes, 'is-kp', (n) => n.toFixed(1), kpHref],
         ['IMDb', x.imdb, x.imdbVotes, 'is-imdb', (n) => n.toFixed(1), imdbHref]
       ];
-      if (typeof x.rtScore === 'number') scoreItems.push(['Критики', x.rtScore, null, 'is-rt', (n) => n + '%', null]);
-      if (typeof x.metacritic === 'number') scoreItems.push(['Metacritic', x.metacritic, null, 'is-mc', (n) => n + '/100', null]);
+      const rtQuery = encodeURIComponent(x.originalTitle || dispForLink);
+      const rtHref = rtQuery ? `https://www.rottentomatoes.com/search?search=${rtQuery}` : null;
+      const mcHref = rtQuery ? `https://www.metacritic.com/search/${rtQuery}/` : null;
+      if (typeof x.rtScore === 'number') scoreItems.push(['Критики (Rotten Tomatoes)', x.rtScore, null, 'is-rt', (n) => n + '%', rtHref]);
+      if (typeof x.metacritic === 'number') scoreItems.push(['Metacritic', x.metacritic, null, 'is-mc', (n) => n + '/100', mcHref]);
       for (const [k, val, votes, cls, fmtFn, href] of scoreItems) {
         const rating = href ? document.createElement('a') : document.createElement('div');
         rating.className = 'film-rating ' + cls + (href ? ' film-rating-link' : '');
@@ -633,7 +672,8 @@
           rating.rel = 'noopener noreferrer';
           rating.title = `Открыть страницу «${dispForLink}» на ${k}`;
         }
-        const labelEl = make('span', { 'is-kp': 'К', 'is-imdb': 'IMDb', 'is-rt': '', 'is-mc': 'M' }[cls], 'svc-mark ' + cls);
+        const labelEl = make('span', { 'is-kp': '', 'is-imdb': 'IMDb', 'is-rt': '', 'is-mc': 'M' }[cls], 'svc-mark ' + cls);
+        if (cls === 'is-kp') labelEl.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 3h4v18h-4V3zm5.2 9L15.8 3h4.2l-6.1 7.2 7.2-1.8v3.1l-7.2 1.2 7.2 1.6v3.1l-7.2-2.2 6.1 5.8h-4.2L9.4 12z"/></svg>';
         labelEl.setAttribute('role', 'img');
         labelEl.setAttribute('aria-label', k);
         rating.title ||= k;
@@ -1341,16 +1381,68 @@
       if (seasonScore.childNodes.length) detail.append(seasonScore);
 
       const epList = Array.isArray(selSeason.episodesList) ? selSeason.episodesList : [];
+      const voiceBar = make('div', undefined, 'film-season-voices');
+      voiceBar.hidden = true;
+      let pickedSeasonRelease = null;
+      if (selSeason.released && window.streamSources?.search) {
+        void window.streamSources.search({
+          itemId: isDraft(x) ? null : x.id,
+          title: x.localizedTitle || x.title,
+          originalTitle: x.originalTitle || '',
+          imdbId: x.imdbId || '',
+          year: selSeason.year || x.year || null,
+          seasonNumber: selSeason.number,
+          kind: 'Сериал'
+        }).then((sRes) => {
+          if (v !== version || !voiceBar.isConnected) return;
+          const allS = [...(sRes?.releases || []), ...(sRes?.badQualityReleases || [])]
+            .filter((r) => r && r.magnet && r.hasRussianAudio !== false);
+          if (!allS.length) return;
+          if (!window.__streamReleasesCache) window.__streamReleasesCache = new Map();
+          window.__streamReleasesCache.set(x.id, allS);
+          const seenV = new Set();
+          const uniqV = [];
+          for (const r of allS) {
+            const lbl = r.studioLabel || r.audioTag || 'Русская озвучка';
+            if (seenV.has(lbl)) continue;
+            seenV.add(lbl);
+            uniqV.push({ rel: r, label: lbl });
+            if (uniqV.length >= 6) break;
+          }
+          pickedSeasonRelease = uniqV[0].rel;
+          voiceBar.replaceChildren(make('span', 'Озвучка:', 'film-season-voices-label'));
+          uniqV.forEach((entry, idx) => {
+            const vb = button(entry.label, () => {
+              pickedSeasonRelease = entry.rel;
+              for (const el of voiceBar.querySelectorAll('.film-voice-chip')) {
+                const active = el === vb;
+                el.classList.toggle('is-active', active);
+                el.setAttribute('aria-pressed', String(active));
+              }
+            }, 'film-voice-chip' + (idx === 0 ? ' is-active' : ''));
+            vb.setAttribute('aria-pressed', String(idx === 0));
+            voiceBar.append(vb);
+          });
+          voiceBar.hidden = false;
+        }).catch(() => {});
+      }
+      detail.append(voiceBar);
+
       if (epList.length) {
         const listEl = make('div', undefined, 'film-episodes-list');
         const epWatchedSet = new Set(Array.isArray(watchedEpMap[String(selSeason.number)]) ? watchedEpMap[String(selSeason.number)] : (watchedSet.has(selSeason.number) ? epList.map((e) => e.number) : []));
         for (const ep of epList) {
           const epDone = epWatchedSet.has(ep.number);
+          const epSaved = window.StreamWatch?.getResume?.(id, selSeason.number, ep.number);
           const row = make('div', undefined, 'film-ep-row' + (epDone ? ' is-watched' : '') + (!ep.released ? ' is-upcoming' : ''));
           const code = `S${String(selSeason.number).padStart(2, '0')}E${String(ep.number).padStart(2, '0')}`;
           const infoBox = make('div', undefined, 'film-ep-info');
           const topLine = make('div', undefined, 'film-ep-title-line');
           topLine.append(make('span', code, 'film-ep-code'), make('strong', ep.name || `Серия ${ep.number}`));
+          if (epSaved?.pos >= 10) {
+            const ms = Math.floor(epSaved.pos / 60), ss = String(Math.floor(epSaved.pos % 60)).padStart(2, '0');
+            topLine.append(make('span', `Смотрели · ${ms}:${ss}`, 'release-badge is-resumed'));
+          }
           const metaLine = [ep.airdate ? fmtReleaseDate(ep.airdate) : (ep.released ? '' : 'ожидается'), ep.runtime ? ep.runtime + ' мин' : ''].filter(Boolean).join(' · ');
           infoBox.append(topLine);
           if (metaLine) infoBox.append(make('small', metaLine));
@@ -1364,8 +1456,9 @@
               try {
                 const sSnap = window.streamCatalog.load();
                 const linked = (sSnap?.queueLinks || []).filter((l) => l.itemId === id && !/YTS\.MX|YIFY/i.test(String(l?.magnet || '')));
-                let mag = linked[0]?.magnet || null;
-                if (window.streamSources?.search) {
+                let mag = pickedSeasonRelease?.magnet || epSaved?.magnet || linked[0]?.magnet || null;
+                let relChosen = pickedSeasonRelease || null;
+                if (!mag && window.streamSources?.search) {
                   const sRes = await window.streamSources.search({
                     itemId: isDraft(x) ? null : x.id,
                     title: x.localizedTitle || x.title,
@@ -1378,9 +1471,12 @@
                   const bestRel = [...(sRes?.releases || []), ...(sRes?.badQualityReleases || [])].find((r) => r && r.magnet && r.hasRussianAudio !== false);
                   if (bestRel?.magnet) {
                     mag = bestRel.magnet;
-                    await ensureSaved();
-                    await window.streamSources.enqueue({ release: bestRel, itemId: x.id }).catch(() => {});
+                    relChosen = bestRel;
                   }
+                }
+                if (relChosen) {
+                  await ensureSaved();
+                  await window.streamSources.enqueue({ release: relChosen, itemId: x.id }).catch(() => {});
                 }
                 if (mag && window.StreamWatch) {
                   await window.StreamWatch.play({
@@ -1388,7 +1484,9 @@
                     magnet: mag,
                     seasonNumber: selSeason.number,
                     episodeNumber: ep.number,
-                    episodeLabel: `${code} · ${ep.name || 'Серия ' + ep.number}`
+                    episodeLabel: `${code} · ${ep.name || 'Серия ' + ep.number}`,
+                    altReleases: window.__streamReleasesCache?.get?.(x.id) || [],
+                    releaseMeta: relChosen ? { qualityTag: relChosen.qualityTag || '', audioTag: relChosen.audioTag || '', studioLabel: relChosen.studioLabel || '' } : null
                   });
                   return;
                 }
@@ -1398,11 +1496,11 @@
               } finally {
                 if (epPlayBtn.isConnected) {
                   epPlayBtn.disabled = false;
-                  setBtnContent(epPlayBtn, 'play', 'Смотреть', true);
+                  setBtnContent(epPlayBtn, 'play', epSaved?.pos >= 10 ? 'Продолжить' : 'Смотреть', true);
                 }
               }
             }, 'film-ep-play');
-            setBtnContent(epPlayBtn, 'play', 'Смотреть', true);
+            setBtnContent(epPlayBtn, 'play', epSaved?.pos >= 10 ? 'Продолжить' : 'Смотреть', true);
             rowActs.append(epPlayBtn);
 
             const epCheckBtn = button('', () => {
@@ -1480,12 +1578,7 @@
     const releasesBox = make('div', undefined, 'film-releases-wrap');
     wide.append(releasesBox);
 
-    const moreFold = make('details', undefined, 'film-more');
-    const moreSum = make('summary');
-    moreSum.append(uiIco('more'), make('span', 'Ещё'));
-    const footerTools = make('div', undefined, 'film-footer-tools');
-    moreFold.append(moreSum, footerTools);
-    const info = footerTools;
+    const dangerFooter = make('div', undefined, 'film-danger-footer');
     const famBtn = button('', () => {
       const next = window.BAHTaste.isFamily(x) ? 'no' : 'yes';
       x.familyOverride = next;
@@ -1496,15 +1589,8 @@
     const syncFam = () => { famBtn.textContent = window.BAHTaste.isFamily(x) ? 'Не для детей' : 'Можно с ребёнком'; };
     syncFam();
     famBtn.title = 'Показывать ли в разделе «Мультфильмы»';
-    if (window.BAHTaste.isFamily(x) || x.facts?.animated || /семейн|мульт|аниме|детск/i.test(x.genre || '')) info.append(famBtn);
-    if (x.synopsisProvenance?.url || x.source) {
-      const a = make('a', x.synopsisProvenance?.provider ? 'Описание: ' + x.synopsisProvenance.provider : 'Источник информации');
-      a.href = x.synopsisProvenance?.url || x.source;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      info.append(a);
-    }
-    if (!x.poster && !x.posterDismissed && x.posterCandidate?.page) {
+    if (window.BAHTaste.isFamily(x) || x.facts?.animated || /семейн|мульт|аниме|детск/i.test(x.genre || '')) dangerFooter.append(famBtn);
+    if (!x.poster && !x.posterDismissed && x.posterCandidate?.page && window.streamPoster) {
       const load = button(
         'Загрузить найденную обложку',
         async () => {
@@ -1527,30 +1613,9 @@
         },
         'film-poster-download'
       );
-      if (window.streamPoster) actions.append(load);
-      const a = make('a', 'Найденная обложка · ещё не загружена');
-      a.href = x.posterCandidate.page;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      info.append(a);
+      actions.append(load);
     }
-    info.append(
-      (() => {
-        const b = button('', async () => {
-          try {
-            await ensureSaved();
-            const file = await window.streamMedia.attach(id);
-            if (!file || v !== version) return;
-            close();
-            await window.StreamLibrary.openCard(id);
-            await window.StreamLibrary.playCinema(file.id, !file.completed);
-          } catch (e) {
-            if (v === version) message.textContent = e.message;
-          }
-        }, 'film-tool-pill');
-        setBtnContent(b, 'folder', 'Привязать файл с диска');
-        return b;
-      })(),
+    dangerFooter.append(
       (() => {
         let armDelete = false;
         let armTimer = null;
@@ -1580,7 +1645,7 @@
         return b;
       })()
     );
-    wide.append(moreFold);
+    wide.append(dangerFooter);
 
     // Окно должно лечь поверх карточки человека, если она открыта
     if (dialog.open && document.querySelector('.person-screen[open]')) dialog.close();
@@ -1954,28 +2019,43 @@
           const applySearchRes = (res) => {
             if (v !== version || !dialog.open) return;
             cachedSearch = res;
+            const savedFilm = window.StreamWatch?.getResume?.(id, null, null);
+            const hasSavedMag = savedFilm?.pos >= 10 && savedFilm?.magnet;
             const good = (res?.releases || []).find((r) => r.tier !== 'wait-quality' && r.magnet && r.hasRussianAudio !== false);
             const cam = (res?.badQualityReleases || []).find((r) => r.magnet && r.hasRussianAudio !== false);
             pickedBest = good || cam || null;
-            if (!pickedBest) {
+            if (!pickedBest && !hasSavedMag) {
               setWaitRuMode(Number(res?.hiddenNonRuCount || 0));
               return;
             }
+            const targetMag = hasSavedMag ? savedFilm.magnet : pickedBest.magnet;
+            const targetMeta = hasSavedMag && savedFilm.releaseMeta
+              ? savedFilm.releaseMeta
+              : pickedBest
+                ? { qualityTag: pickedBest.qualityTag || '', audioTag: pickedBest.audioTag || '', studioLabel: pickedBest.studioLabel || '', sizeBytes: pickedBest.sizeBytes || null, sourceName: pickedBest.sourceName || '' }
+                : null;
             play.classList.remove('film-wait-ru-btn');
             play.disabled = false;
-            const tag = [pickedBest.qualityTag, pickedBest.audioTag || 'Русский'].filter(Boolean).join(' · ');
-            setBtnContent(play, 'play', good ? `Смотреть · ${tag}` : `Смотреть (${tag})`, true);
-            const studioNote = pickedBest.studioLabel ? ` (${pickedBest.studioLabel})` : '';
-            message.textContent = good
-              ? `Готово онлайн · ${tag}${studioNote}`
-              : `Экранка с русской озвучкой · ${tag}${studioNote}`;
+            const tag = [targetMeta?.qualityTag || pickedBest?.qualityTag, targetMeta?.studioLabel || targetMeta?.audioTag || pickedBest?.audioTag || 'Русский'].filter(Boolean).join(' · ');
+            if (hasSavedMag) {
+              const mm = Math.floor(savedFilm.pos / 60), ss = String(Math.floor(savedFilm.pos % 60)).padStart(2, '0');
+              setBtnContent(play, 'play', `Продолжить · ${mm}:${ss}` + (tag ? ` · ${tag}` : ''), true);
+              message.textContent = `Остановились на ${mm}:${ss}` + (tag ? ` · ${tag}` : '');
+            } else {
+              setBtnContent(play, 'play', good ? `Смотреть · ${tag}` : `Смотреть (${tag})`, true);
+              const studioNote = pickedBest.studioLabel ? ` (${pickedBest.studioLabel})` : '';
+              message.textContent = good
+                ? `Готово онлайн · ${tag}${studioNote}`
+                : `Экранка с русской озвучкой · ${tag}${studioNote}`;
+            }
             play.onclick = async () => {
               play.disabled = true;
-              message.textContent = 'Подключаюсь к раздаче…';
+              message.textContent = hasSavedMag ? 'Продолжаю с сохранённой секунды…' : 'Подключаюсь к раздаче…';
               try {
                 await ensureSaved();
-                await window.streamSources.enqueue({ release: pickedBest, itemId: id });
-                await window.StreamWatch.play({ itemId: id, magnet: pickedBest.magnet });
+                if (!hasSavedMag && pickedBest) await window.streamSources.enqueue({ release: pickedBest, itemId: id });
+                const allAlt = [...(cachedSearch?.releases || []), ...(cachedSearch?.badQualityReleases || [])].filter((r) => r && r.magnet && r.hasRussianAudio !== false);
+                await window.StreamWatch.play({ itemId: id, magnet: targetMag, altReleases: allAlt, releaseMeta: targetMeta });
               } catch (e) {
                 if (v === version) {
                   message.textContent = e.message;
@@ -2010,7 +2090,8 @@
               if (pickedBest && v === version) {
                 await ensureSaved();
                 await window.streamSources.enqueue({ release: pickedBest, itemId: id });
-                await window.StreamWatch.play({ itemId: id, magnet: pickedBest.magnet });
+                const allAlt = [...(cachedSearch?.releases || []), ...(cachedSearch?.badQualityReleases || [])].filter((r) => r && r.magnet && r.hasRussianAudio !== false);
+                await window.StreamWatch.play({ itemId: id, magnet: pickedBest.magnet, altReleases: allAlt });
               }
             } catch (e) {
               if (v === version) {

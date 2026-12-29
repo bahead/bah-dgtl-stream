@@ -129,10 +129,10 @@ void main() {
     if (!r.width) { $('.cinema-hero .hero-secondary')?.click(); return; }
     const x = (e.clientX - r.left) / r.width;
     if (x < 0.25) {
-      const prev = $('.cinema-hero .hero-switch > button:first-child');
+      const prev = $('.cinema-hero .hero-prev-btn, .cinema-hero .hero-switch > button:first-child');
       if (prev) { prev.click(); return; }
     } else if (x > 0.75) {
-      const next = $('.cinema-hero .hero-switch > button:nth-last-child(2)');
+      const next = $('.cinema-hero .hero-next-btn, .cinema-hero .hero-switch > button:nth-last-child(2)');
       if (next) { next.click(); return; }
     }
     $('.cinema-hero .hero-secondary')?.click();

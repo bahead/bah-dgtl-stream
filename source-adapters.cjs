@@ -29,6 +29,20 @@ const DEFAULT_SOURCES = [
     enabled: true
   },
   {
+    id: 'rutor-rss-series',
+    name: 'RuTor · Свежие сериалы RSS',
+    type: 'rss',
+    url: 'https://rutor.is/rss.php?category=4',
+    enabled: true
+  },
+  {
+    id: 'lostfilm-rss',
+    name: 'LostFilm · Свежие серии RSS',
+    type: 'rss',
+    url: 'https://www.lostfilm.tv/rss.xml',
+    enabled: true
+  },
+  {
     id: 'nnmclub-c3',
     name: 'NNM-Club · Новинки кино (раздел 3)',
     type: 'web',
@@ -95,6 +109,7 @@ function loadConfig(profile) {
     return {
       hideBadQuality: true,
       russianOnly: true,
+      preferSizeMode: 'compact',
       sources: DEFAULT_SOURCES.map((s) => ({ ...s }))
     };
   }
@@ -124,9 +139,9 @@ function loadConfig(profile) {
       enabled: s.enabled !== false
     });
   }
-  // Мягко добавляем RuTracker в существующие конфиги, если пользователь ещё не добавлял/удалял вручную
+  // Мягко добавляем RuTracker, RuTor Сериалы и LostFilm в существующие конфиги
   for (const def of DEFAULT_SOURCES) {
-    if ((def.id === 'rutracker-search' || def.id === 'rutracker-web') && !seenIds.has(def.id)) {
+    if (['rutracker-search', 'rutracker-web', 'rutor-rss-series', 'lostfilm-rss'].includes(def.id) && !seenIds.has(def.id)) {
       sources.push({ ...def, apiKey: '' });
       seenIds.add(def.id);
     }
@@ -134,6 +149,7 @@ function loadConfig(profile) {
   return {
     hideBadQuality: saved.hideBadQuality !== false,
     russianOnly: saved.russianOnly !== false,
+    preferSizeMode: saved.preferSizeMode === '4k' ? '4k' : 'compact',
     sources
   };
 }
@@ -156,6 +172,7 @@ function list(profile) {
   return {
     hideBadQuality: cfg.hideBadQuality,
     russianOnly: cfg.russianOnly,
+    preferSizeMode: cfg.preferSizeMode || 'compact',
     sources: cfg.sources.map(maskSource)
   };
 }
@@ -205,6 +222,9 @@ function toggleSource(profile, payload = {}) {
   }
   if (typeof payload.russianOnly === 'boolean') {
     cfg.russianOnly = payload.russianOnly;
+  }
+  if (payload.preferSizeMode === 'compact' || payload.preferSizeMode === '4k') {
+    cfg.preferSizeMode = payload.preferSizeMode;
   }
   if (payload.id) {
     const row = cfg.sources.find((s) => s.id === payload.id);
@@ -304,7 +324,11 @@ function decodeXmlBytes(buf, contentType = '') {
   return buf.toString('utf8');
 }
 
-const STUDIO_RE = /(Dragon\s*Money(?:\s*Studio)?|Dragon\s*Mania(?:\s*Studio)?|Red\s*Head\s*Sound|\bRHS\b|AlphaProject|LostFilm|HDRezka|Jaskier|AlexFilm|NewStudio|TVShows|Кубик\s*в\s*кубе|Пифагор|Мосфильм|ViruseProject|HATE\s*Studio|Flarrow\s*Films|ColdFilm|Scarabey)/i;
+const STUDIO_RE = /(Red\s*Head\s*Sound|\bRHS\b|Пифагор|Мосфильм|Невафильм|Flarrow\s*Films|MovieDalen|LostFilm|HDRezka|Jaskier|AlexFilm|NewStudio|TVShows|Кубик\s*в\s*кубе|Amediateka|BaibaKo|Кравец|Dragon\s*Money(?:\s*Studio)?|Dragon\s*Mania(?:\s*Studio)?|AlphaProject|ViruseProject|ColdFilm|Scarabey|HATE\s*Studio)/i;
+const TRUSTED_RU_STUDIO_RE = /(Red\s*Head\s*Sound|\bRHS\b|Пифагор|Мосфильм|Невафильм|Flarrow\s*Films|MovieDalen|LostFilm|HDRezka|Jaskier|AlexFilm|NewStudio|TVShows|Кубик\s*в\s*кубе|Amediateka|BaibaKo|Кравец|Кинопоиск|iTunes|Лицензия)/i;
+const TIER_S_RE = /(Red\s*Head\s*Sound|\bRHS\b|Пифагор|Мосфильм|Невафильм|Flarrow\s*Films|Лицензия|iTunes|Кинопоиск|MovieDalen|СНГ)/i;
+const TIER_A_RE = /(LostFilm|HDRezka|Кубик\s*в\s*кубе|Jaskier|NewStudio|AlexFilm|TVShows|Amediateka|BaibaKo|Кравец)/i;
+const LOW_STUDIO_RE = /(Dragon\s*Money|Dragon\s*Mania|DragonMan|AlphaProject|ViruseProject|\bVisual\b|ColdFilm|Open\s*Index|1xBet|Pin-?Up|Любительск|Одноголос|\bDVO\b|звук\s+с\s+TS)/i;
 
 function extractStudioLabel(rawText) {
   const src = String(rawText || '');
@@ -347,15 +371,15 @@ function parseQualityAndAudioFromTitle(title, translationInfo = '') {
   }
 
   let audioTag = '';
-  const hasUkr = /(\bukr\b|\bua\b|украинск|укр\.?\s*дубл|укр\.?\s*озвуч|\(укр\)|\|\s*ukr\b|цікава\s+ідея|бабай\s+prod)/i.test(combined);
-  const hasExplicitRus = /(\bru\b|\brus\b|\b2xru\b|русск|рус\.?\s*дубл|red head sound|\brhs\b|dragon\s*money|dragon\s*mania|alphaproject|jaskier|lostfilm|hdrezka|пифагор|мосфильм|hate studio|\bfll\b|flarrow|кубик|tvshows|alexfilm|newstudio|scarabey|viruseproject)/i.test(combined);
-  const hasRus = hasExplicitRus || (!hasUkr && /(дублированн|дубляж|многоголос|проф\.?\s*многоголос|проф\.?\s*полн|лицензия|itunes)/i.test(combined));
-  const hasDub = /(дублированн|дубляж|\bdub\b|\|\s*d(?:\s|,|\||$)|red head sound|\brhs\b|dragon\s*money|dragon\s*mania|hate studio|пифагор|мосфильм|лицензия|itunes)/i.test(combined);
-  const hasMvo = /(\bmvo\b|многоголос|alphaproject|lostfilm|hdrezka|jaskier|newstudio|kubik|кубик|tvshows|coldfilm|alexfilm|\|\s*p(?:\s|,|\||$))/i.test(combined);
+  const hasUkr = /(\bukr\b|\bua\b|украин|укр\.?\s*дубл|укр\.?\s*озвуч|\(укр\)|\|\s*ukr\b|цікава\s+ідея|бабай|le-?doyen|postmodern|open\s*index)/i.test(combined);
+  const hasConfirmedRuTag = /(\bru\b|\brus\b|\b2xru\b|русск|рус\.?\s*дубл)/i.test(combined) || TRUSTED_RU_STUDIO_RE.test(combined);
+  const hasRus = hasConfirmedRuTag || (!hasUkr && /(дублированн|дубляж|многоголос|проф\.?\s*многоголос|проф\.?\s*полн|лицензия|itunes)/i.test(combined));
+  const hasDub = (!hasUkr || hasConfirmedRuTag) && /(дублированн|дубляж|\bdub\b|\|\s*d(?:\s|,|\||$)|red head sound|\brhs\b|пифагор|мосфильм|невафильм|flarrow|moviedalen|лицензия|itunes)/i.test(combined);
+  const hasMvo = /(\bmvo\b|многоголос|jaskier|lostfilm|hdrezka|newstudio|kubik|кубик|tvshows|alexfilm|amediateka|baibako|кравец|\|\s*p(?:\s|,|\||$))/i.test(combined);
 
-  if (hasUkr && !hasRus) {
+  if (hasUkr && !hasConfirmedRuTag) {
     audioTag = 'Укр. озвучка';
-  } else if (hasUkr && hasRus) {
+  } else if (hasUkr && hasConfirmedRuTag) {
     audioTag = hasDub ? 'РУ Дубляж' : 'РУ + Укр';
   } else if (hasDub) {
     audioTag = 'РУ Дубляж';
@@ -373,10 +397,10 @@ function parseQualityAndAudioFromTitle(title, translationInfo = '') {
 
   const studioLabel = audioTag === 'Укр. озвучка' || audioTag === 'Оригинал' || audioTag === 'Субтитры' ? '' : extractStudioLabel(trans || t);
   const hasExplicitNonRu = ['Укр. озвучка', 'Оригинал', 'Субтитры'].includes(audioTag);
-  const hasRussianAudio = !hasExplicitNonRu && (
+  const hasRussianAudio = !hasExplicitNonRu && !(hasUkr && !hasConfirmedRuTag) && (
     ['РУ Дубляж', 'РУ MVO', 'РУ + Укр', 'Авторский', 'Любительская'].includes(audioTag) ||
     hasRus ||
-    (/[а-яё]/i.test(trans) && !/оригинал|без перевода|субтитр|украин/i.test(trans))
+    (/[а-яё]/i.test(trans) && !/оригинал|без перевода|субтитр|украин|цікава|бабай|le-?doyen/i.test(trans))
   );
 
   const resMatch = combined.match(/\b(2160p|1080p|720p|4K)\b/i);
@@ -919,15 +943,19 @@ function parseYtsApiItems(jsonText, source) {
   return out;
 }
 
-function scoreRelease(rel, tasteProfile) {
+function scoreRelease(rel, tasteProfile, cfg = {}) {
   const t = String(rel.title || '');
   const trans = String(rel.translationInfo || '');
+  const combined = `${t} ${trans}`;
+  const preferSizeMode = cfg?.preferSizeMode === '4k' ? '4k' : 'compact';
   const badges = [];
   let score = 0;
   let badQuality = false;
+  let lowStudio = false;
+  let studioTier = 'B';
 
   if (/\.(exe|msi|scr|bat|cmd|ps1|vbs|apk|dmg|zip|rar|7z|iso)(\s|$)/i.test(t) || /\b(pc|repack|portable|keygen|crack|patch)\b/i.test(t)) {
-    return { ...rel, qualityTag: 'BLOCKED', audioTag: '', studioLabel: '', hasRussianAudio: false, displayTitle: t, badQuality: true, blockedExecutable: true, badges: ['Фейк / EXE'], score: -9999, tier: 'blocked' };
+    return { ...rel, qualityTag: 'BLOCKED', audioTag: '', studioLabel: '', hasRussianAudio: false, lowStudio: true, studioTier: 'low', displayTitle: t, badQuality: true, blockedExecutable: true, badges: ['Фейк / EXE'], score: -9999, tier: 'blocked' };
   }
   const { qualityTag, audioTag, studioLabel, hasRussianAudio, displayTitle } = parseQualityAndAudioFromTitle(t, trans);
 
@@ -938,15 +966,16 @@ function scoreRelease(rel, tasteProfile) {
   }
   if (/(1xbet|pin-up|казино|ставки\s+на\s+спорт)/i.test(t)) {
     badQuality = true;
+    lowStudio = true;
     badges.push('Реклама');
-    score -= 60;
+    score -= 90;
   }
   if (/\b(2160p|4k|uhd)\b/i.test(t)) {
     badges.push('4K');
-    score += 18;
+    score += preferSizeMode === '4k' ? 45 : 14;
   } else if (/\b1080p\b/i.test(t)) {
     badges.push('1080p');
-    score += 22;
+    score += preferSizeMode === 'compact' ? 30 : 18;
   } else if (/\b720p\b/i.test(t)) {
     badges.push('720p');
     score += 12;
@@ -956,30 +985,54 @@ function scoreRelease(rel, tasteProfile) {
     if (!badges.includes(tag)) badges.push(tag);
     score += 15;
   }
+  // Приоритет компактного размера до 5.8 ГБ (в режиме compact по умолчанию)
+  if (preferSizeMode === 'compact' && Number.isFinite(rel.sizeBytes) && rel.sizeBytes > 0) {
+    const gb = rel.sizeBytes / (1024 ** 3);
+    if (gb >= 0.85 && gb <= 5.8) score += 38;
+    else if (gb > 10) score -= 35;
+  }
+  // Тир-лист студий озвучки (без мусора и букмекерских релизов в топе)
+  if (LOW_STUDIO_RE.test(combined) && !TIER_S_RE.test(combined) && !TIER_A_RE.test(combined)) {
+    lowStudio = true;
+    studioTier = 'low';
+    score -= 95;
+  }
   if (audioTag === 'Укр. озвучка') {
     badges.push('Укр. озвучка');
-    score -= 80;
+    score -= 120;
+    lowStudio = true;
+    studioTier = 'low';
+  } else if (TIER_S_RE.test(combined) && hasRussianAudio) {
+    studioTier = 'S';
+    score += 125;
+    badges.push(studioLabel ? `РУ Дубляж · ${studioLabel}` : 'РУ Дубляж');
+  } else if (TIER_A_RE.test(combined) && hasRussianAudio) {
+    studioTier = 'A';
+    score += 90;
+    badges.push(studioLabel ? `Озвучка · ${studioLabel}` : 'РУ MVO');
   } else if (audioTag === 'РУ + Укр') {
     badges.push('РУ + Укр');
     score += 25;
   } else if (audioTag === 'РУ Дубляж') {
     badges.push(studioLabel ? `РУ Дубляж · ${studioLabel}` : 'РУ Дубляж');
-    score += 95;
+    score += lowStudio ? 0 : 48;
   } else if (audioTag === 'РУ MVO') {
     badges.push(studioLabel ? `РУ MVO · ${studioLabel}` : 'РУ MVO');
-    score += 55;
+    score += lowStudio ? 0 : 42;
   } else if (audioTag === 'Авторский') {
     badges.push('Авторский');
-    score += 20;
+    score += 18;
   } else if (audioTag === 'Субтитры') {
     badges.push('Субтитры');
-    score -= 10;
+    score -= 15;
   } else if (audioTag === 'Любительская') {
     badges.push('Любительская');
-    score -= 25;
+    lowStudio = true;
+    studioTier = 'low';
+    score -= 40;
   } else if (audioTag === 'Оригинал') {
     badges.push('Оригинал');
-    score -= 15;
+    score -= 20;
   } else if (hasRussianAudio) {
     badges.push(studioLabel ? `Русская озвучка · ${studioLabel}` : 'Русская озвучка');
     score += 28;
@@ -993,13 +1046,15 @@ function scoreRelease(rel, tasteProfile) {
     score += 0;
   }
 
-  const tier = badQuality ? 'wait-quality' : score >= 35 ? 'recommended' : 'normal';
+  const tier = badQuality ? 'wait-quality' : (!lowStudio && score >= 45) ? 'recommended' : 'normal';
   return {
     ...rel,
     qualityTag,
     audioTag,
     studioLabel,
     hasRussianAudio,
+    lowStudio,
+    studioTier,
     displayTitle,
     badQuality,
     badges,
@@ -1391,10 +1446,11 @@ async function search({
     }
   }
 
-  const scored = rawReleases.map((r) => scoreRelease(r, tasteProfile));
+  const scored = rawReleases.map((r) => scoreRelease(r, tasteProfile, cfg));
   let hiddenBadCount = 0;
   let hiddenNonRuCount = 0;
   const visible = [];
+  const visibleLow = [];
   const badQualityReleases = [];
   for (const r of scored) {
     if (r.blockedExecutable) {
@@ -1412,17 +1468,22 @@ async function search({
         continue;
       }
     }
-    visible.push(r);
+    if (r.lowStudio) visibleLow.push(r);
+    else visible.push(r);
   }
   visible.sort((a, b) => b.score - a.score || (b.seeders || 0) - (a.seeders || 0));
+  visibleLow.sort((a, b) => b.score - a.score || (b.seeders || 0) - (a.seeders || 0));
   badQualityReleases.sort((a, b) => b.score - a.score || (b.seeders || 0) - (a.seeders || 0));
+  // Если есть хоть один релиз Тира S/A/B — любительские/слабые студии (lowStudio) не подсовываем в топ
+  const finalVisible = visible.length ? visible : visibleLow;
 
   return {
-    releases: visible.slice(0, 40),
+    releases: finalVisible.slice(0, 40),
     badQualityReleases: badQualityReleases.slice(0, 8),
     hiddenBadCount,
     hiddenNonRuCount,
     russianOnly: filterNonRu,
+    preferSizeMode: cfg.preferSizeMode || 'compact',
     activeSearchSources: searchSources.length,
     webSources,
     errors

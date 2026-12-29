@@ -89,6 +89,17 @@
   ruOnlyCheck.type = 'checkbox';
   ruOnlyCheck.checked = true;
   ruLabel.append(ruOnlyCheck, make('span', 'Только русская озвучка'));
+  const sizeModeSel = make('select', undefined, 'sources-size-mode');
+  sizeModeSel.setAttribute('aria-label', 'Приоритет качества и размера');
+  for (const [val, txt] of [['compact', 'До 5 ГБ (1080p, быстро)'], ['4k', 'Максимум 4K HDR']]) {
+    const o = make('option', txt);
+    o.value = val;
+    sizeModeSel.append(o);
+  }
+  sizeModeSel.onchange = async () => {
+    await window.streamSources?.toggle?.({ preferSizeMode: sizeModeSel.value });
+    srcMsg.textContent = sizeModeSel.value === '4k' ? 'Приоритет: 4K HDR.' : 'Приоритет: компактный 1080p до 5 ГБ.';
+  };
   const refreshFeedsBtn = button('Проверить ленты', async () => {
     refreshFeedsBtn.disabled = true;
     try {
@@ -102,7 +113,7 @@
     }
   });
   const headRight = make('div', undefined, 'sources-head-actions');
-  headRight.append(ruLabel, badLabel, refreshFeedsBtn);
+  headRight.append(ruLabel, badLabel, sizeModeSel, refreshFeedsBtn);
   srcHead.append(srcCopy, headRight);
 
   const srcList = make('div', undefined, 'sources-list');
@@ -310,6 +321,7 @@
       const res = await window.streamSources.list();
       hideBadCheck.checked = res.hideBadQuality !== false;
       ruOnlyCheck.checked = res.russianOnly !== false;
+      sizeModeSel.value = res.preferSizeMode === '4k' ? '4k' : 'compact';
       srcList.replaceChildren();
       for (const s of res.sources || []) {
         const row = make('div', undefined, 'source-row');

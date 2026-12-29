@@ -12,12 +12,12 @@ button.fx-on:not(:disabled), .film-tool-pill.fx-on, a.film-rating-link.fx-on { -
 button:not(:disabled):active, .film-tool-pill:active, a.film-rating-link:active { --press: 0.9; transform: none; transition-duration: 90ms; }
 
 /* Свет под курсором и волна нажатия */
-.fx-on { background-image: radial-gradient(circle 90px at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%); }
+.fx-on:not(.family-pick) { background-image: radial-gradient(circle 90px at var(--gx, 50%) var(--gy, 50%), color-mix(in srgb, var(--accent) 34%, transparent), transparent 72%); }
 .primary.fx-on, .hero-play.fx-on, .catalog-refresh-button.fx-on, .film-play.fx-on { background-image: radial-gradient(circle 110px at var(--gx, 50%) var(--gy, 50%), rgba(255, 255, 255, 0.55), transparent 70%), linear-gradient(120deg, var(--accent), var(--accentDeep)); }
 .fx-clip { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; }
 .fx-wave { position: absolute; border-radius: 50%; background: currentColor; }
 .fx-burst { inset: auto; margin: 0; padding: 0; border: 0; width: 0; height: 0; overflow: visible; background: none; pointer-events: none; }
-.fx-burst i { position: absolute; width: 7px; height: 7px; border-radius: 50%; }
+.fx-burst i { position: absolute; width: 7px; height: 7px; border-radius: 3px; }
 .fx-slide { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: linear-gradient(120deg, var(--accent), var(--accentDeep)); transform-origin: 0 0; pointer-events: none; }
 button:has(> .fx-slide) { position: relative; z-index: 2; }
 button:has(> .fx-slide) > :not(.fx-slide):not(.fx-clip) { position: relative; z-index: 1; }
@@ -86,7 +86,11 @@ a.film-rating-link:hover strong { text-decoration: none; }
 /* Люди, полки, продолжение просмотра */
 .film-face-pic, .person-cover, .family-pic, .resume-card { transition: translate 560ms var(--bounce), rotate 560ms var(--bounce), scale 560ms var(--bounce), box-shadow 260ms; }
 .film-face:hover .film-face-pic { translate: 0 -6px; rotate: -1.5deg; box-shadow: 0 16px 30px rgba(0, 0, 0, 0.45), 0 0 0 2px var(--accent); }
-.person-cover:hover, .family-pick:hover .family-pic { translate: 0 -7px; scale: 1.03; box-shadow: 0 22px 40px rgba(0, 0, 0, 0.5), 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent); }
+.theme-tones button .theme-dot { transition: transform 440ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 220ms ease; }
+.theme-tones button:hover .theme-dot { transform: rotate(22deg) scale(1.26); }
+.theme-tones button:active .theme-dot { transform: rotate(-10deg) scale(0.88); }
+.theme-tones button[aria-pressed="true"]:hover .theme-dot { transform: rotate(-18deg) scale(1.22); }
+.person-cover:hover, .family-pick:hover .family-pic { translate: 0 -4px; scale: 1.02; box-shadow: 0 18px 34px rgba(0, 0, 0, 0.42), 0 0 0 2px color-mix(in srgb, var(--accent) 45%, transparent); }
 .resume-card:hover { translate: 0 -4px; }
 .person-cover:active, .family-pick:active .family-pic, .film-face:active .film-face-pic { scale: 0.95; }
 
@@ -118,6 +122,64 @@ body[data-theme="cyber"] aside nav button:has(+ button.fx-on), body[data-theme="
 .catalog-refresh-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
 .catalog-refresh-button::before { content: ""; flex: none; width: 17px; height: 17px; background: currentColor; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 6.2M20 5v6h-6'/%3E%3C/svg%3E") center/contain no-repeat; transition: rotate 760ms var(--bounce); }
 .catalog-refresh-button.fx-on::before { rotate: 180deg; }
+
+/* ── Динамические сюжетные анимации иконок левой панели (во всех скинах) ── */
+aside nav button svg { overflow: visible; }
+aside nav button svg :is(.ico-l1, .ico-l2, .ico-l3, .ico-check, .ico-play, .ico-ear-l, .ico-ear-r, .ico-star, .ico-hand-h, .ico-hand-m, .ico-gear, .ico-arrow, .ico-globe, .ico-clap, .ico-ant, .ico-face, .ico-smile, .ico-p1, .ico-p2) {
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-box: view-box;
+}
+aside nav button svg .ico-clap { transform-origin: 3px 8.5px; }
+aside nav button svg .ico-ant { transform-origin: 12px 5.5px; }
+aside nav button svg .ico-ear-l { transform-origin: 7px 8px; }
+aside nav button svg .ico-ear-r { transform-origin: 17px 8px; }
+aside nav button svg .ico-face { transform-origin: 12px 13px; }
+aside nav button svg .ico-star { transform-origin: 12px 12px; }
+aside nav button svg .ico-check { transform-origin: 19.5px 16px; }
+aside nav button svg .ico-play { transform-origin: 12px 14.4px; }
+aside nav button svg .ico-hand-h,
+aside nav button svg .ico-hand-m { transform-origin: 12px 12px; }
+aside nav button svg .ico-gear { transform-origin: 12px 12px; }
+aside nav button svg .ico-globe { transform-origin: 12px 12px; }
+aside .brand .brand-mark { transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+aside .brand:hover .brand-mark { transform: scale(1.07) rotate(-4deg); }
+
+@keyframes icoClap {
+  0% { transform: rotate(0deg); }
+  38% { transform: rotate(-22deg); }
+  72% { transform: rotate(4deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes icoAntenna {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  55% { transform: rotate(12deg); }
+  80% { transform: rotate(-6deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes icoDrop {
+  0%, 100% { transform: translateY(0); }
+  45% { transform: translateY(2.6px); }
+}
+
+aside nav button:is(:hover, :focus-visible) svg .ico-l1 { transform: translateX(2px); transition-delay: 0ms; }
+aside nav button:is(:hover, :focus-visible) svg .ico-l2 { transform: translateX(3px); transition-delay: 45ms; }
+aside nav button:is(:hover, :focus-visible) svg .ico-l3 { transform: translateX(1.5px); transition-delay: 90ms; }
+aside nav button:is(:hover, :focus-visible) svg .ico-check { transform: scale(1.24) rotate(-8deg); transition-delay: 70ms; }
+aside nav button:is(:hover, :focus-visible) svg .ico-clap { animation: icoClap 520ms cubic-bezier(0.34, 1.45, 0.64, 1) both; }
+aside nav button:is(:hover, :focus-visible) svg .ico-play { transform: translateX(1.6px) scale(1.18); }
+aside nav button:is(:hover, :focus-visible) svg .ico-ant { animation: icoAntenna 560ms ease-out both; }
+aside nav button:is(:hover, :focus-visible) svg .ico-ear-l { transform: rotate(-16deg) translateY(-1px); }
+aside nav button:is(:hover, :focus-visible) svg .ico-ear-r { transform: rotate(16deg) translateY(-1px); }
+aside nav button:is(:hover, :focus-visible) svg .ico-face { transform: rotate(-4deg) scale(1.04); }
+aside nav button:is(:hover, :focus-visible) svg .ico-star { transform: rotate(72deg) scale(1.22); }
+aside nav button:is(:hover, :focus-visible) svg .ico-hand-m { transform: rotate(-360deg); transition-duration: 680ms; }
+aside nav button:is(:hover, :focus-visible) svg .ico-hand-h { transform: rotate(-60deg); transition-duration: 680ms; }
+aside nav button:is(:hover, :focus-visible) svg .ico-gear { transform: rotate(180deg) scale(1.08); transition-duration: 640ms; }
+aside nav button:is(:hover, :focus-visible) svg .ico-arrow { animation: icoDrop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+aside nav button:is(:hover, :focus-visible) svg .ico-globe { transform: rotate(22deg) scale(1.08); }
+aside nav button:is(:hover, :focus-visible) svg .ico-p1 { transform: translateY(-1.5px); }
+aside nav button:is(:hover, :focus-visible) svg .ico-p2 { transform: translateY(1.5px); }
 .catalog-refresh-button:disabled::before { animation: turn 900ms linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 

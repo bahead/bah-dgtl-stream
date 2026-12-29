@@ -166,25 +166,35 @@ ul.film-honor-list[hidden] { display: none; }
 .film-ep-check.is-watched { border-color: var(--c-seen); background-color: color-mix(in srgb, var(--c-seen) 26%, transparent); color: var(--c-seen); }
 
 /* Раскрывающиеся блоки: озвучки и «Ещё» — одна форма со стрелкой */
-.film-alt-releases, .film-more { margin: 20px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--well); overflow: hidden; }
-.film-alt-releases > summary, .film-more > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; color: var(--ink); font-size: 15px; font-weight: 600; list-style: none; cursor: pointer; transition: background-color 180ms; }
-.film-alt-releases > summary::-webkit-details-marker, .film-more > summary::-webkit-details-marker { display: none; }
-.film-alt-releases > summary::after, .film-more > summary::after { content: ""; width: 9px; height: 9px; margin-left: auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform 420ms var(--bounce); }
+.film-alt-releases { margin: 20px 0 0; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--well); overflow: hidden; }
+.film-alt-releases > summary { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; color: var(--ink); font-size: 15px; font-weight: 700; list-style: none; cursor: pointer; transition: background-color 180ms; }
+.film-alt-releases > summary .ui-ico { width: 18px; height: 18px; color: var(--accentDeep); flex: none; }
+.film-alt-releases > summary .release-sum-label { line-height: 1.2; }
+.release-count-pill { display: inline-grid; place-items: center; min-width: 24px; height: 22px; padding: 0 7px; border-radius: 7px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accentDeep); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.film-alt-releases > summary::-webkit-details-marker { display: none; }
+.film-alt-releases > summary::after { content: ""; width: 9px; height: 9px; margin-left: auto; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-2px, -2px); transition: transform 420ms var(--bounce); }
 details[open] > summary::after { transform: rotate(225deg) translate(-2px, -2px) !important; }
-.film-alt-releases > summary:hover, .film-more > summary:hover { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
-.film-alt-releases .film-releases-hint { margin: 0; padding: 0 18px 12px; font-size: 13px; color: var(--muted); }
-.film-releases-list { display: grid; gap: 0; padding: 0 18px 8px; }
-.release-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; animation: honorIn 360ms var(--out) both; }
-.release-info { display: grid; gap: 6px; min-width: 0; }
-.release-info strong { font-size: 15px; line-height: 1.3; overflow-wrap: anywhere; }
-.release-badges { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-.release-badge { padding: 0; border: 0; background: none; font-size: 13px; color: var(--muted); font-weight: 400; }
-.release-row button { min-height: 42px; }
-.film-footer-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0; padding: 4px 18px 18px; border: 0; }
-.film-footer-tools a { color: var(--muted); font-size: 13px; }
-.film-footer-tools .film-trash-btn { margin-left: auto; color: var(--c-no); }
-.film-footer-tools [hidden] { display: none; }
-.film-more .ui-ico { width: 20px; height: 20px; stroke-width: 3; }
+.film-alt-releases > summary:hover { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+.film-alt-releases .film-releases-hint { margin: 0; padding: 2px 18px 12px; font-size: 13px; color: var(--muted); }
+.film-releases-list { display: grid; gap: 8px; padding: 0 14px 14px; }
+.release-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); animation: honorIn 320ms var(--out) both; }
+.release-row.is-resumed { border-color: color-mix(in srgb, var(--accent) 62%, transparent); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+.release-info { display: grid; gap: 7px; min-width: 0; }
+.release-info strong { font-size: 14.5px; line-height: 1.3; overflow-wrap: anywhere; }
+.release-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.release-badge { display: inline-flex; align-items: center; padding: 3px 8px; border: 1px solid var(--line); border-radius: 7px; background: color-mix(in srgb, var(--ink) 5%, transparent); font-size: 11.5px; color: var(--text); font-weight: 600; line-height: 1.1; }
+.release-badge.is-resumed { background: var(--accent) !important; border-color: transparent !important; color: var(--primary-ink, #111) !important; font-weight: 700; }
+.release-badge.is-quality { border-color: color-mix(in srgb, var(--accent) 42%, transparent); color: var(--accentDeep); }
+.release-badge.is-src { color: var(--muted); background: none; border-color: transparent; padding-left: 2px; }
+.release-row button { min-height: 38px; padding: 0 14px; white-space: nowrap; }
+.film-season-voices { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 12px; }
+.film-season-voices[hidden] { display: none; }
+.film-season-voices-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.film-voice-chip { min-height: 32px; padding: 0 12px; border-radius: 9px; border: 1px solid var(--line); background: var(--well); color: var(--ink); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: transform 200ms var(--bounce), background-color 160ms, border-color 160ms; }
+.film-voice-chip.is-active { background: var(--accent); border-color: transparent; color: var(--primary-ink, #111); }
+.film-danger-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; margin: 22px 0 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.film-danger-footer .film-trash-btn { color: var(--c-no, var(--danger)); opacity: 0.86; }
+.film-danger-footer .film-trash-btn:hover { opacity: 1; }
 
 /* Экран человека */
 .person-screen { width: min(1120px, 94vw); padding: 24px 32px 32px; border-radius: 20px; }

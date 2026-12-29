@@ -64,7 +64,7 @@
       mk('cover-fav-btn', 'В избранное', () => upsertAction(f, { favorite: true }))
     );
     pic.append(hover);
-    if (f.posterId) void window.streamCatalog.readPoster(f.posterId).then((s) => s && set(s)).catch(() => {});
+    if (f.posterId) void window.streamCatalog.readPoster(f.posterId).then((s) => s ? set(s) : set(f.poster, kpPic)).catch(() => set(f.poster, kpPic));
     else set(f.poster, kpPic);
     b.append(pic, make('strong', f.title), make('small', [f.year, f.kind === 'Сериал' ? 'сериал' : ''].filter(Boolean).join(' · ')));
     if (f.from?.length) { const w = make('small', 'как «' + f.from[0] + '»', 'family-why'); w.title = 'Похоже на: ' + f.from.join(', '); b.append(w); }
@@ -91,7 +91,10 @@
     };
     const draw = () => {
       const done = settled();
-      const show = list.filter((f) => !keys(f).some((k) => done.has(k))).slice(0, 12 * rows);
+      const filtered = list.filter((f) => !keys(f).some((k) => done.has(k)));
+      const withArt = filtered.filter((f) => f.posterId || f.poster || f.kpId);
+      const noArt = filtered.filter((f) => !(f.posterId || f.poster || f.kpId));
+      const show = [...withArt, ...noArt].slice(0, 12 * rows);
       box.hidden = !show.length;
       const want = show.map((f) => { const k = keys(f)[0]; if (!alive.has(k)) alive.set(k, tile(f)); return alive.get(k); });
       // Трогаем только изменившиеся места, остальные плитки остаются как были и не мигают

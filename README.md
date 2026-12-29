@@ -5,24 +5,24 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
   <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.png">
-  <img alt="BAH.DGTL STREAM — Personal torrent cinema for Windows & macOS" src="assets/hero-dark.png" width="100%">
+  <img alt="BAH.DGTL STREAM — Personal torrent cinema for Windows, macOS & Android/TV" src="assets/hero-dark.png" width="100%">
 </picture>
 
 <br>
 
 # BAH.DGTL STREAM
 
-**Personal torrent cinema for Windows & macOS — smart taste picks, progressive TorrServer playback, 7 handcrafted skins, zero ads, local-first.**
+**Personal torrent cinema for Windows, macOS, Android, Android TV & projectors — smart taste picks, progressive TorrServer playback, 7 handcrafted skins, zero ads, local-first.**
 
 <p>
-  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.0"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=release" alt="Release"></a>
+  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.3"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=release" alt="Release"></a>
   <a href="https://github.com/bahead/bah-dgtl-stream/releases"><img src="https://img.shields.io/github/downloads/bahead/bah-dgtl-stream/total?style=flat-square&color=222730&label=downloads" alt="Downloads"></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows-1e222a?style=flat-square" alt="Platforms">
+  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Android%20%26%20TV-1e222a?style=flat-square" alt="Platforms">
   <img src="https://img.shields.io/badge/TorrServer-MatriX.152%20(GPL--3.0)-3a463f?style=flat-square" alt="TorrServer GPL-3.0">
   <img src="https://img.shields.io/badge/data-local--first-2d6a4f?style=flat-square" alt="Local-First">
 </p>
 
-[Download v1.1.0](#-download) · [What's New](#-whats-new-in-v110) · [Live Preview](#-live-preview) · [Visual Tour](#-visual-tour) · [How It Works](#-how-it-works) · [Install Guide](#-installation--first-run)
+[Download v1.1.3](#-download) · [What's New](#-whats-new-in-v113) · [Visual Tour](#-visual-tour) · [How It Works](#-how-it-works) · [Install Guide](#-installation--first-run)
 
 </div>
 
@@ -30,71 +30,44 @@
 
 ## 📦 Download
 
-Pre-built native binaries from [**Release v1.1.0**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.0) (built automatically via GitHub Actions):
+Pre-built binaries from [**Release v1.1.3**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.3) (built automatically via GitHub Actions):
 
-| Platform | Architecture | Download | Size | SHA-256 |
-| :--- | :--- | :--- | :---: | :--- |
-| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg) | 146.5 MB | `b9b088c3…e166b6d` |
-| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg) | 151.3 MB | `da573fbc…40982da` |
-| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.0-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.0/BAH.DGTL-STREAM-v1.1.0-win-x64.exe) | 129.0 MB | `cebb2662…42fbfd4` |
-
-<details>
-<summary>Full SHA-256 checksums</summary>
-
-```text
-b9b088c367cb4cf92b9abab54ff7af012a4a71f60d4b32d2c4d30c67be166b6d  BAH.DGTL-STREAM-v1.1.0-mac-arm64.dmg
-da573fbc505545c15eece54080748503ea0531d43a7470762b9acc7a440982da  BAH.DGTL-STREAM-v1.1.0-mac-x64.dmg
-cebb266244a42858aaa4a78d9f984ad3a4954934b110d4fc93109bab042fbfd4  BAH.DGTL-STREAM-v1.1.0-win-x64.exe
-```
-</details>
+| Platform | Architecture | Download |
+| :--- | :--- | :--- |
+| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.3-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-mac-arm64.dmg) |
+| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.3-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-mac-x64.dmg) |
+| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.3-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-win-x64.exe) |
+| **Android / Android TV / Projector** | Universal (`arm64-v8a` + `armeabi-v7a`, Android 6.0+) | [**BAH.DGTL-STREAM-v1.1.3-android-tv-mobile.apk**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-android-tv-mobile.apk) |
 
 ---
 
-## 🆕 What's New in v1.1.0
+## 🆕 What's New in v1.1.3
 
-- **Automatic fresh releases discovery** — pulls new trending movies, series, and animated features (2025–2026+) from TMDB and Kinopoisk automatically, enriching posters, release dates, and KP/IMDb ratings right into *To Watch* instead of hiding them.
-- **Refined Liquid Light & Liquid Dark skins** — pearl Soft UI (`#e9ebf0`) and deep navy (`#181a24` + `#4a88ff`), clean directional shadows on light posters (zero white halo), raised KP/IMDb pills, recessed genre exclusion states, and crisp dark hover docks (`Watch / ✓ / ✕ / ★`).
-- **Cleaner horizontal motion** — directional left/right transitions for Hero and stills lightbox, edge-click navigation on the Hero poster, and instant UI clicks without loader flashes or blurring overlays.
-- **Better catalog sorting** — released fresh hits sit above future announcements, cartoons are cleanly routed to *Cartoons*, and *Ruby* skin header overlap is fixed.
-
----
-
-## 🎬 Live Preview
-
-<p align="center">
-  <img src="assets/demo.gif" alt="BAH.DGTL STREAM live interface tour" width="100%">
-</p>
-
----
-
-## ✨ Why BAH.DGTL STREAM
-
-Most media tools either drown you in cluttered tracker pages or require hours of manual setup. **BAH.DGTL STREAM** turns movie nights into one fluid loop:
-
-- **Taste-driven recommendations** — filters by **IMDb and Kinopoisk ratings together** (`≥ 5.5` for movies, adjustable for series), weights your favorite directors, actors, genres, studios, and personal `1–10` ratings.
-- **One-click progressive playback** — embedded **TorrServer MatriX.152** engine buffers and starts streaming immediately while downloading in the background. Supports seeking and automatic resume.
-- **Rich film & series cards** — posters, synopses, awards, trailers, cast portraits with full filmographies, season-by-season tracking, and Russian dub status badges.
-- **Works out of the box** — zero accounts, zero subscriptions, zero API key setup required.
-- **Local-first privacy** — your watchlist, ratings, history, and local media links live in SQLite exclusively on your computer.
-- **7 handcrafted skins** — led by **Liquid Light** and **Liquid Dark** (tactile soft neumorphism with top-layer custom menus and crisp motion), plus *Obsidian*, *Ultra*, *Ruby*, *Amber*, *Noir*, and *Light*.
+- **Autonomous Android / Android TV / Projector APK** — 100% standalone (zero PC required), bundles **TorrServer MatriX.152** (`arm64-v8a` + `armeabi-v7a`), native **Media3 ExoPlayer** with automatic Russian audio priority, Picture-in-Picture, D-pad Leanback navigation, and support down to **Android 6.0 (API 23)** for older projectors.
+- **Cinema Player overhaul & floating Mini-Player** — edge-to-edge player frame (zero rounded corners), glass HUD with animated controls, in-app draggable Mini-Player (`356×200`, keeps playback alive while browsing), and instant audio track + alternative dub switcher.
+- **Strict 0% UKR filter & Russian studio tiers** — automatically filters out Ukrainian-only releases and ranks releases by dub quality (`Red Head Sound / Пифагор / Невафильм / Мосфильм / Лицензия` > `LostFilm / HDRezka / Кубик в кубе` > low-tier voiceovers).
+- **Fast ≤ 5 GB default + 4K HDR toggle** — prioritizes fast-starting 1080p releases (`0.85–5.8 GB`) by default with a one-click switch to `4K HDR` in Settings → Sources.
+- **Watch bookmarks & card redesign** — remembers exact playback second and dub (`Continue · MM:SS · <studio>`, `Watched here · MM:SS`), redesigned *Voices & Quality* accordion, and per-season voice chips for series.
+- **Liquid Light latex neumorphism, Obsidian Cyan & Icon fix** — sculpted Soft UI lighting, crisp Kinopoisk & IMDb badges with hover sheen/spin, bright cyan Obsidian theme, centered 2-row hover actions across all 7 skins, and fixed native taskbar/tray icon.
 
 ---
 
 ## 🖼 Visual Tour
 
-<p align="center">
-  <img src="assets/themes-strip.png" alt="4 distinct skins showcase" width="100%">
-</p>
-
-| Liquid Light | Liquid Dark |
+| Liquid Light | Obsidian Cyan |
 | :---: | :---: |
-| <img src="assets/screens/light-home.png" alt="Liquid Light Home"> | <img src="assets/screens/dark-home.png" alt="Liquid Dark Home"> |
-| *Pearl Soft UI with crisp directional shadows (zero white halo)* | *Deep navy-blue neumorphism with electric accent glow* |
+| <img src="assets/screens/light-home.png" alt="Liquid Light Home"> | <img src="assets/screens/obsidian-cyan.png" alt="Obsidian Cyan"> |
+| *Sculpted latex Soft UI with clean directional shadows* | *Deep Obsidian theme with crisp cyan accent* |
 
-| Compact List & Custom Menus | Rich Film Card & 1–10 Equalizer |
+| Cinema Player | Floating Mini-Player |
 | :---: | :---: |
-| <img src="assets/screens/list-dropdown.png" alt="Compact list with custom dropdown"> | <img src="assets/screens/film-card.png" alt="Film card modal with rating equalizer"> |
-| *Clean rows, top-layer Popover dropdowns across all 7 skins* | *Dual ratings, cast chips, trailer, audio check, personal meter* |
+| <img src="assets/screens/player-full.png" alt="Cinema Player"> | <img src="assets/screens/mini-player.png" alt="Mini-Player"> |
+| *Edge-to-edge player with glass HUD & audio picker* | *Keep watching in a draggable corner window* |
+
+| Android Mobile (Liquid Light) | Android TV & Projectors (D-pad) |
+| :---: | :---: |
+| <img src="assets/screens/android-mobile.png" alt="Android Mobile" width="240"> | <img src="assets/screens/android-tv.png" alt="Android TV"> |
+| *Touch-first UI with embedded TorrServer & ExoPlayer* | *10-foot TV & projector UI with Leanback D-pad focus* |
 
 ---
 
@@ -102,74 +75,42 @@ Most media tools either drown you in cluttered tracker pages or require hours of
 
 ```mermaid
 flowchart LR
-    A["Personal Taste Engine<br/>(IMDb + KP + Directors + 1–10)"] --> B["Catalog & Metadata<br/>(Russian proxy, no login)"]
-    B --> C["Release Resolver<br/>(best Russian dub & quality)"]
+    A["Personal Taste Engine<br/>(IMDb + KP + Directors + 1–10)"] --> B["Catalog & Metadata<br/>(stateless proxy, no login)"]
+    B --> C["Release Resolver<br/>(0% UKR · studio tiers · ≤5 GB / 4K)"]
     C --> D["Embedded TorrServer<br/>(MatriX.152 progressive stream)"]
-    D --> E["Built-in Cinema Player<br/>(seek, resume, tracks, fullscreen)"]
+    D --> E["Built-in Player<br/>(Desktop HUD / Android ExoPlayer)"]
 ```
-
-1. **Zero-config discovery** — out of the box, the app fetches metadata and open torrent listings via a lightweight stateless proxy; you can also add your own local folders or custom sources in Settings.
-2. **Quality & audio awareness** — separates clean `4K / 1080p` releases from low-quality `TS / CAM` copies and flags items waiting for a proper Russian dub.
-3. **Resilient local storage** — `catalog.sqlite` and `media.sqlite` live in your OS app data directory with automatic backups before migrations.
-4. **Native window polish** — rounded frameless shell, double-click titlebar maximize, custom in-app confirm dialogs, and keyboard-accessible top-layer dropdown menus.
-5. **Cross-platform builds** — packaged cleanly for `macOS arm64`, `macOS x64`, and `Windows x64` via GitHub Actions with `Electron 45`.
 
 ---
 
 ## 🚀 Installation & First Run
 
 ### Windows (`x64` Portable)
-1. Download `BAH.DGTL-STREAM-v1.1.0-win-x64.exe`.
+1. Download `BAH.DGTL-STREAM-v1.1.3-win-x64.exe`.
 2. Double-click to run — **no installer required**.
 3. If Windows SmartScreen appears (unsigned open build), click **More info → Run anyway**.
 
 ### macOS (`Apple Silicon` & `Intel`)
 1. Download the `.dmg` matching your chip (`arm64` for M1–M4, `x64` for Intel).
 2. Drag **BAH.DGTL STREAM.app** into **Applications**.
-3. **First launch** (app is built without a paid Apple Developer certificate):
-   - Right-click **BAH.DGTL STREAM.app** → **Open** → **Open**, *or*
-   - Run once in Terminal if macOS Gatekeeper says the app is damaged:
-     ```bash
-     xattr -cr "/Applications/BAH.DGTL STREAM.app"
-     ```
+3. First launch (unsigned build): right-click **BAH.DGTL STREAM.app** → **Open** → **Open**, or run once in Terminal:
+   ```bash
+   xattr -cr "/Applications/BAH.DGTL STREAM.app"
+   ```
 
-### Player Shortcuts
-
-| Key | Action |
-| :--- | :--- |
-| `Space` | Play / Pause |
-| `←` / `→` | Seek `-10s` / `+10s` |
-| `↑` / `↓` | Volume up / down |
-| `M` | Mute / Unmute |
-| `F` | Toggle fullscreen |
-| `Esc` | Exit fullscreen / close dialog |
-
----
-
-## ❓ FAQ
-
-**Is it really free?**  
-Yes. BAH.DGTL STREAM is released as a free flagship desktop product by **BAH.DGTL**.
-
-**Do I need to register or paste API keys?**  
-No. It works immediately after opening. Optional custom source keys and local media folders can be added under **Settings**.
-
-**Where is my data stored?**  
-Strictly on your machine:
-- Windows: `%APPDATA%\BAH-STREAM\`
-- macOS: `~/Library/Application Support/BAH-STREAM/`
-
-**Does it ship with personal data or tracking?**  
-No analytics, no telemetry, no accounts, and zero embedded personal databases.
+### Android, Android TV & Projectors (`.apk`)
+1. Download `BAH.DGTL-STREAM-v1.1.3-android-tv-mobile.apk`.
+2. Allow installing from your browser / file manager ("Install unknown apps") and open the APK.
+3. Works **fully autonomously** on phones, Android TV boxes, and older Android projectors (`API 23+`, `arm64-v8a` & `armeabi-v7a`) — no PC needed.
 
 ---
 
 ## 📄 Open Source & Credits
 
-- **Streaming engine:** [TorrServer MatriX.152](https://github.com/YouROK/TorrServer) (**GPL-3.0**). Binaries are downloaded directly from the official release during GitHub Actions builds and are not committed to this repository.
-- **Metadata:** powered by public film databases and TMDB / Kinopoisk APIs (this project is not affiliated with or endorsed by TMDB or Kinopoisk).
+- **Streaming engine:** [TorrServer MatriX.152](https://github.com/YouROK/TorrServer) (**GPL-3.0**). Binaries are downloaded directly from the official release during builds and are not committed to this repository.
+- **Metadata:** public film databases and TMDB / Kinopoisk APIs (not affiliated with or endorsed by TMDB or Kinopoisk).
 - **Design & Engineering:** **BAH.DGTL** — Sergei Bah ([t.me/sergeybah](https://t.me/sergeybah)).
 
 <div align="center">
-  <sub>Built with craft by <strong>BAH.DGTL</strong> · Looking for a custom desktop app, dashboard, or workflow automation? <a href="https://t.me/sergeybah">Reach out on Telegram</a>.</sub>
+  <sub>Built with craft by <strong>BAH.DGTL</strong> · Looking for a custom desktop/mobile app, dashboard, or workflow automation? <a href="https://t.me/sergeybah">Reach out on Telegram</a>.</sub>
 </div>

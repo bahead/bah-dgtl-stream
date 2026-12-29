@@ -30,7 +30,9 @@ body[data-theme="graphite"] .cinema-hero { border: 0; min-height: 420px; }
 body[data-theme="graphite"] .hero-copy h2 { font-size: clamp(40px, 5vw, 72px); letter-spacing: -0.045em; line-height: 0.92; }
 body[data-theme="graphite"] .brand-mark { border-radius: 6px; }
 body[data-theme="graphite"] :is(.primary, .film-play, .hero-play, .catalog-refresh-button) { background: #fff; color: #0a0a0b; }
-body[data-theme="graphite"] .svc-mark.is-kp { background: #fff; color: #0a0a0b; } body[data-theme="graphite"] .svc-mark.is-imdb { background: #d9d9dc; }
+body[data-theme="graphite"] .svc-mark.is-kp { background: #fff; color: #0a0a0b; box-shadow: none; } body[data-theme="graphite"] .svc-mark.is-imdb { background: #d9d9dc; color: #0a0a0b; box-shadow: none; }
+body[data-theme="graphite"] :is(a.film-rating-link:hover, .film-rating:hover, .hero-mark:hover, .film-row:hover) .svc-mark.is-kp { background: linear-gradient(135deg, #ff7000 0%, #ff2e00 100%); color: #fff; }
+body[data-theme="graphite"] :is(a.film-rating-link:hover, .film-rating:hover, .hero-mark:hover, .film-row:hover) .svc-mark.is-imdb { background: linear-gradient(160deg, #ffd84a 0%, #f5c518 60%, #e0ae00 100%); color: #111318; }
 body[data-theme="graphite"] .cover-honor:not(.is-nom) { background: #fff; color: #0a0a0b; }
 body[data-theme="graphite"] .cover-quality-badge.is-super.is-super { background: #fff !important; color: #0a0a0b; }
 

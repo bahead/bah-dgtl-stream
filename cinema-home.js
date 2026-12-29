@@ -28,6 +28,7 @@
   let mediaRows = [];
   let featuredIndex = 0;
   let heroDir = 0;
+  let heroSwitchTimer = 0;
   let heroTab = '';
   // Главный кадр есть в каждой рубрике. В «Подборке» всё вперемешку, дальше только своё.
   const RUBRICS = {
@@ -148,7 +149,9 @@
 
   function renderHero(featuredList, version) {
     const enterDir = heroDir;
-    hero.replaceChildren();
+    for (const ch of [...hero.children]) {
+      if (!ch.classList.contains('coral-well')) ch.remove();
+    }
     if (enterDir) {
       hero.dataset.switchDir = enterDir > 0 ? 'next' : 'prev';
       hero.classList.add('is-entering');
@@ -214,9 +217,16 @@
     const title = make('h2', displayTitle);
 
     const scoreRow = make('div', undefined, 'hero-score-row');
-    const mark = (cls, label, val) => { const m = make('span', undefined, 'hero-mark'); m.append(make('i', label, 'svc-mark ' + cls), make('b', val)); return m; };
+    const KP_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4.2 3h4v18h-4V3zm5.2 9L15.8 3h4.2l-6.1 7.2 7.2-1.8v3.1l-7.2 1.2 7.2 1.6v3.1l-7.2-2.2 6.1 5.8h-4.2L9.4 12z"/></svg>';
+    const mark = (cls, label, val) => {
+      const m = make('span', undefined, 'hero-mark');
+      const icon = make('i', cls === 'is-kp' ? '' : label, 'svc-mark ' + cls);
+      if (cls === 'is-kp') icon.innerHTML = KP_SVG;
+      m.append(icon, make('b', val));
+      return m;
+    };
     if (x.year) scoreRow.append(make('span', String(x.year), 'hero-year-pill'));
-    if (typeof x.kp === 'number') scoreRow.append(mark('is-kp', 'К', x.kp.toFixed(1)));
+    if (typeof x.kp === 'number') scoreRow.append(mark('is-kp', 'КП', x.kp.toFixed(1)));
     if (typeof x.imdb === 'number') scoreRow.append(mark('is-imdb', 'IMDb', x.imdb.toFixed(1)));
     if (typeof x.rtScore === 'number') scoreRow.append(mark('is-rt', '', x.rtScore + '%'));
 
@@ -238,23 +248,31 @@
       scoreRow.append(make('span', 'Цифра: ' + dtFmt + platTxt, 'hero-digital-pill'));
     }
 
-    const metaBits = [
-      Number.isFinite(x.durationMinutes) ? x.durationMinutes + ' мин' : null,
-      x.director || null
-    ].filter(Boolean);
-    const meta = metaBits.length ? make('p', metaBits.join(' · '), 'hero-meta') : null;
-
     const cleanGenres = window.BAHTaste?.normalizeGenres
       ? window.BAHTaste.normalizeGenres(x.genre || '', 4)
       : String(x.genre || '');
     const prof = window.streamCatalog.load()?.tasteProfile;
     const lv = (n) => window.StreamKit.people.level(n, null, prof);
-    const matchedPeople = [...(e?.matchedDirectors || []), ...(e?.matchedActors || [])].map((n) => [n, lv(n)]).sort((a, b) => b[1] - a[1]).map((p) => p[0]);
+    const matchedAll = [...new Set([...(e?.matchedDirectors || []), ...(e?.matchedActors || [])])];
+    const favPeople = matchedAll.filter((n) => lv(n) === 2);
+    const markedPeople = matchedAll.filter((n) => lv(n) === 1);
+    const directorInTags = x.director && matchedAll.some((n) => n.toLowerCase() === String(x.director).toLowerCase());
+    const metaBits = [
+      Number.isFinite(x.durationMinutes) ? x.durationMinutes + ' мин' : null,
+      !directorInTags && x.director ? x.director : null
+    ].filter(Boolean);
+    const meta = metaBits.length ? make('p', metaBits.join(' · '), 'hero-meta') : null;
+
     const tagsRow = make('div', undefined, 'hero-tags-row');
-    if (matchedPeople.length) {
-      const people = make('span', '', 'hero-people');
-      people.append(make('b', lv(matchedPeople[0]) === 2 ? 'Любимые:' : 'Отмеченные:'), document.createTextNode(matchedPeople.slice(0, 4).join(', ') + (matchedPeople.length > 4 ? ' и ещё ' + (matchedPeople.length - 4) : '')));
-      tagsRow.append(people);
+    if (favPeople.length) {
+      const pFav = make('span', '', 'hero-people');
+      pFav.append(make('b', 'Любимые:'), document.createTextNode(favPeople.slice(0, 3).join(', ') + (favPeople.length > 3 ? ' и ещё ' + (favPeople.length - 3) : '')));
+      tagsRow.append(pFav);
+    }
+    if (markedPeople.length) {
+      const pMark = make('span', '', 'hero-people');
+      pMark.append(make('b', 'Отмеченные:'), document.createTextNode(markedPeople.slice(0, 3).join(', ') + (markedPeople.length > 3 ? ' и ещё ' + (markedPeople.length - 3) : '')));
+      tagsRow.append(pMark);
     }
     if (cleanGenres) {
       tagsRow.append(make('span', cleanGenres, 'hero-genres'));
@@ -269,11 +287,24 @@
     const actionRow = make('div', undefined, 'hero-actions');
     const primaryLabel = m
       ? m.position > 0 && !m.completed
-        ? '▶ Продолжить (' + stamp(m.position) + ')'
-        : '▶ Смотреть'
-      : '▶ Смотреть';
+        ? 'Продолжить (' + stamp(m.position) + ')'
+        : 'Смотреть'
+      : 'Смотреть';
+    const makePlaySvg = () => {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('viewBox', '0 0 16 16');
+      svg.setAttribute('width', '13');
+      svg.setAttribute('height', '13');
+      svg.setAttribute('fill', 'currentColor');
+      svg.setAttribute('aria-hidden', 'true');
+      const poly = document.createElementNS(ns, 'path');
+      poly.setAttribute('d', 'M4.2 2.6a.6.6 0 0 1 .9-.5l8.1 5.4a.6.6 0 0 1 0 1L5.1 13.9a.6.6 0 0 1-.9-.5V2.6Z');
+      svg.append(poly);
+      return svg;
+    };
     const primaryBtn = btn(
-      primaryLabel,
+      '',
       async () => {
         if (m) return openVideo(m);
         if (linkedMagnet && window.StreamWatch) {
@@ -290,22 +321,43 @@
       },
       'primary hero-play'
     );
+    primaryBtn.append(makePlaySvg(), document.createTextNode(primaryLabel));
     const detailsBtn = btn('Подробнее', () => window.StreamFilm.open(x.id), 'hero-secondary');
     actionRow.append(primaryBtn, detailsBtn);
 
     if (featuredList.length > 1) {
       const switcher = make('div', undefined, 'hero-switch');
+      const makeChevron = (dir) => {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('viewBox', '0 0 16 16');
+        svg.setAttribute('width', '16');
+        svg.setAttribute('height', '16');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2.2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', dir < 0 ? 'M10 3.2 5.2 8 10 12.8' : 'M6 3.2 10.8 8 6 12.8');
+        svg.append(path);
+        return svg;
+      };
       const switchHero = (targetIdx, dir) => {
         const d = dir ?? (targetIdx >= featuredIndex ? 1 : -1);
         heroDir = d;
         hero.dataset.switchDir = d > 0 ? 'next' : 'prev';
         hero.classList.add('is-switching');
-        setTimeout(() => {
+        clearTimeout(heroSwitchTimer);
+        heroSwitchTimer = setTimeout(() => {
+          heroSwitchTimer = 0;
           featuredIndex = (targetIdx + featuredList.length) % featuredList.length;
           renderHero(featuredList, version);
         }, 120);
       };
-      const prevBtn = btn('‹', () => switchHero(featuredIndex - 1, -1));
+      const prevBtn = btn('', () => switchHero(featuredIndex - 1, -1), 'hero-prev-btn');
+      prevBtn.append(makeChevron(-1));
       prevBtn.setAttribute('aria-label', 'Предыдущая рекомендация');
       const dots = make('div', undefined, 'hero-dots');
       // Точек на виду двенадцать, окно едет вместе с тобой
@@ -319,7 +371,8 @@
         dot.setAttribute('aria-label', 'Показать: ' + (itemEntry.x.localizedTitle || itemEntry.x.title));
         dots.append(dot);
       });
-      const nextBtn = btn('›', () => switchHero(featuredIndex + 1, 1));
+      const nextBtn = btn('', () => switchHero(featuredIndex + 1, 1), 'hero-next-btn');
+      nextBtn.append(makeChevron(1));
       nextBtn.setAttribute('aria-label', 'Следующая рекомендация');
       const heroCount = make('span', `${featuredIndex + 1} / ${featuredList.length}`, 'hero-counter');
       switcher.append(prevBtn, dots, nextBtn, heroCount);
@@ -336,11 +389,13 @@
       actionRow
     );
 
-    hero.append(visual, copy);
+    const existingWell = hero.querySelector(':scope > .coral-well');
+    if (existingWell) hero.insertBefore(visual, existingWell), hero.insertBefore(copy, existingWell);
+    else hero.append(visual, copy);
     art(visual, x, version);
 
-    // Мягко подменяем фон на широкоформатный HD-кадр, если источник вернул его
-    if (window.streamSources?.stills) {
+    // Мягко подменяем фон на широкоформатный HD-кадр (в скине Liquid фон скрыт — не тратим запросы)
+    if (document.body.dataset.theme !== 'coral' && window.streamSources?.stills) {
       const currentHeroId = x.id;
       void window.streamSources
         .stills({

@@ -53,8 +53,13 @@
 
   /* Искры: избранное, «посмотрел», оценка 9–10 */
   function burst(el, { n = 14, colors = ['#ffd76a', '#ff9d4d', '#fff3c9'], far = 46, x = 0.5 } = {}) {
-    if (calm || quiet() || !el?.isConnected) return;
+    if (calm || !el?.isConnected) return;
     if (document.body.dataset.theme === 'graphite') colors = ['#ffffff', '#b9b9be', '#6f6f76'];
+    else if (document.body.dataset.theme === 'coral') {
+      colors = document.body.dataset.coralMode === 'light'
+        ? ['#f05a28', '#ff8f61', '#ffc4a8']
+        : ['#4a88ff', '#8ec0ff', '#eef2ff'];
+    }
     const r = el.getBoundingClientRect();
     const host = document.createElement('div');
     host.className = 'fx-burst';
@@ -68,7 +73,7 @@
       const p = document.createElement('i');
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.5, k = far * (0.6 + Math.random() * 0.7);
       p.style.background = colors[i % colors.length];
-      if (i % 3 === 0) p.style.borderRadius = '2px';
+      p.style.borderRadius = '3px';
       host.append(p);
       jobs.push(p.animate([
         { transform: 'translate(-50%, -50%) scale(0.2)', opacity: 1 },
@@ -78,7 +83,7 @@
     }
     Promise.allSettled(jobs).then(() => host.remove());
   }
-  const spin = (el, frames, ms = 520) => { if (!calm && !quiet() && el) el.animate(frames, { duration: ms, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }); };
+  const spin = (el, frames, ms = 520) => { if (!calm && el) el.animate(frames, { duration: ms, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' }); };
   const POP = [{ transform: 'scale(0.4) rotate(-40deg)' }, { transform: 'scale(1.35) rotate(12deg)', offset: 0.6 }, { transform: 'none' }];
   const NO = [{ transform: 'none' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(-3px)' }, { transform: 'none' }];
 
@@ -91,8 +96,26 @@
       requestAnimationFrame(() => spin(b.querySelector('svg') || b, POP));
     } else if (b.matches('.film-watched-btn, .cover-mini-btn:not(:last-of-type), .resume-done-btn')) {
       if (!wasOn) burst(b, { colors: ['#4fd69c', '#9ff0c8', '#ffffff'], n: 10, far: 36 });
-    } else if (b.matches('.film-dismiss-btn')) spin(b, NO, 320);
-    else if (b.matches('.catalog-refresh-button')) spin(b.querySelector('svg, .fx-glyph') || b, [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], 800);
+    } else if (b.matches('.film-dismiss-btn')) spin(b.querySelector('svg') || b, NO, 320);
+    else if (b.matches('.hero-prev-btn')) spin(b.querySelector('svg') || b, [{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)', offset: 0.4 }, { transform: 'translateX(1px)', offset: 0.78 }, { transform: 'translateX(0)' }], 260);
+    else if (b.matches('.hero-next-btn')) spin(b.querySelector('svg') || b, [{ transform: 'translateX(0)' }, { transform: 'translateX(5px)', offset: 0.4 }, { transform: 'translateX(-1px)', offset: 0.78 }, { transform: 'translateX(0)' }], 260);
+    else if (b.matches('aside nav button[data-page="Настройки"]')) spin(b.querySelector('svg'), [{ transform: 'rotate(0deg) scale(0.92)' }, { transform: 'rotate(120deg) scale(1.12)', offset: 0.65 }, { transform: 'rotate(90deg) scale(1)' }], 420);
+    else if (b.matches('aside nav button')) spin(b.querySelector('svg'), [{ transform: 'scale(0.84) rotate(-14deg)' }, { transform: 'scale(1.14) rotate(5deg)', offset: 0.62 }, { transform: 'none' }], 340);
+    else if (b.matches('.view-mode-btn')) spin(b.querySelector('svg') || b, POP, 340);
+    else if (b.matches('.theme-tones button')) spin(b.querySelector('.theme-dot'), [{ transform: 'scale(0.6) rotate(-55deg)' }, { transform: 'scale(1.32) rotate(16deg)', offset: 0.58 }, { transform: 'none' }], 460);
+    else if (b.matches('.coral-mode-toggle')) {
+      requestAnimationFrame(() => spin(b.querySelector('.coral-mode-opt svg') && (document.body.dataset.coralMode === 'dark' ? b.querySelector('.is-moon svg') : b.querySelector('.is-sun svg')), [{ transform: 'rotate(-45deg) scale(0.75)' }, { transform: 'rotate(10deg) scale(1.16)', offset: 0.65 }, { transform: 'none' }], 400));
+    } else if (b.matches('.catalog-refresh-button')) {
+      if (!quiet()) {
+        const ico = b.querySelector('svg, .fx-glyph');
+        if (ico) spin(ico, [{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], 800);
+      } else {
+        b.classList.remove('is-kicking');
+        void b.offsetWidth;
+        b.classList.add('is-kicking');
+        setTimeout(() => b.classList.remove('is-kicking'), 640);
+      }
+    }
   }, true);
 
   // Оценка: 9 и 10 празднуем
@@ -106,7 +129,7 @@
   /* Колокольчик: качается при наведении и когда пришло новое */
   const ring = (b) => {
     const s = b.querySelector('svg'), bdg = b.querySelector('.notif-bell-badge');
-    if (calm || quiet() || !s) return;
+    if (calm || !s) return;
     s.style.transformOrigin = '50% 8%';
     s.animate([0, 18, -15, 11, -7, 4, 0].map((d) => ({ transform: `rotate(${d}deg)` })), { duration: 900, easing: 'ease-out' });
     if (bdg && !bdg.hidden) bdg.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 480, easing: 'cubic-bezier(0.34, 1.56, 0.64, 1)' });

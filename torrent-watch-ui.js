@@ -26,42 +26,76 @@
   }
 
   function clearStreamTrackMenu() {
-    const settings = window.CinemaPlayer?.controls?.settings;
-    if (!settings) return;
-    settings.querySelector('.stream-tracks')?.remove();
-    const nativeTracks = settings.querySelector('.playback-tracks');
-    if (nativeTracks) nativeTracks.hidden = false;
+    window.CinemaPlayer?.setAudioMenu?.({ tracks: null, releases: [] });
   }
 
   function mountStreamTrackMenu(s) {
-    const settings = window.CinemaPlayer?.controls?.settings;
-    if (!settings) return;
-    clearStreamTrackMenu();
-    const audios = s.tracks?.audios || [];
-    if (!audios.length) {
-      settings.hidden = true;
-      return;
-    }
-    const nativeTracks = settings.querySelector('.playback-tracks');
-    if (nativeTracks) nativeTracks.hidden = true;
-    settings.hidden = false;
+    if (!window.CinemaPlayer?.setAudioMenu) return;
+    window.CinemaPlayer.setAudioMenu({
+      tracks: s.tracks || null,
+      activeAudioIndex: s.selectedAudioIndex,
+      onSelectTrack: (idx) => { void switchAudio(Number(idx)); },
+      releases: s.altReleases || [],
+      activeMagnet: s.magnet || '',
+      loadingReleases: !!s.loadingReleases,
+      onSelectRelease: (rel) => {
+        if (!rel?.magnet || session !== s) return;
+        saveLocalResume(s);
+        window.CinemaPlayer?.loading?.({ text: 'Переключаю озвучку…' });
+        void play({
+          itemId: s.itemId,
+          magnet: rel.magnet,
+          altReleases: s.altReleases,
+          fileIndex: s.fileIndex,
+          seasonNumber: s.seasonNumber,
+          episodeNumber: s.episodeNumber,
+          episodeLabel: s.episodeLabel,
+          releaseMeta: {
+            qualityTag: rel.qualityTag || rel.videoQuality || '',
+            audioTag: rel.audioTag || '',
+            studioLabel: rel.studioLabel || '',
+            sizeBytes: rel.sizeBytes || null,
+            sourceName: rel.sourceName || ''
+          }
+        });
+      }
+    });
+  }
 
-    const box = make('div', undefined, 'stream-tracks');
-    const lbl = make('label', 'Озвучка');
-    const sel = make('select');
-    sel.setAttribute('aria-label', 'Выбор озвучки');
-    for (const a of audios) {
-      const opt = make('option', a.label || ('Дорожка ' + (a.order + 1)));
-      opt.value = String(a.index);
-      if (a.index === s.selectedAudioIndex) opt.selected = true;
-      sel.append(opt);
+  async function loadAltReleasesInBg(s, item) {
+    if (!item || !window.streamSources?.search) return;
+    s.loadingReleases = true;
+    mountStreamTrackMenu(s);
+    try {
+      const res = await window.streamSources.search({
+        itemId: s.itemId,
+        title: item.localizedTitle || item.title,
+        originalTitle: item.originalTitle || '',
+        imdbId: item.imdbId || '',
+        year: item.year || null,
+        kind: item.kind || 'Фильм'
+      });
+      if (session !== s) return;
+      const all = [...(res?.releases || []), ...(res?.badQualityReleases || [])]
+        .filter((r) => r && r.magnet && r.hasRussianAudio !== false);
+      const seen = new Set();
+      const dedup = [];
+      for (const r of all) {
+        const key = (r.studioLabel || r.audioTag || r.audioLabel || 'ru') + '|' + (r.qualityTag || r.videoQuality || '');
+        if (seen.has(key) && r.magnet !== s.magnet) continue;
+        seen.add(key);
+        dedup.push(r);
+        if (dedup.length >= 10) break;
+      }
+      s.altReleases = dedup;
+      if (window.__streamReleasesCache && s.itemId) window.__streamReleasesCache.set(s.itemId, dedup);
+    } catch {}
+    finally {
+      if (session === s) {
+        s.loadingReleases = false;
+        mountStreamTrackMenu(s);
+      }
     }
-    sel.onchange = () => {
-      void switchAudio(Number(sel.value));
-    };
-    lbl.append(sel);
-    box.append(lbl);
-    settings.append(box);
   }
 
   function createOverlay(titleText, subtitleText, _onBack, onCancel) {
@@ -127,6 +161,7 @@
       episodeLabel: s.episodeLabel || '',
       title: s.displayTitle || '',
       magnet: s.magnet || null,
+      releaseMeta: s.releaseMeta || null,
       at: Date.now()
     };
     try {
@@ -257,7 +292,19 @@
     return `${peerPart} · ${modePart} ${pct}% · ${speedTxt}`;
   }
 
-  async function play({ itemId, magnet = null, torrentPath = null, fileIndex = null, seasonNumber = null, episodeNumber = null, episodeLabel = '' } = {}) {
+  function pickPreferredRuTrack(tracks) {
+    const audios = Array.isArray(tracks?.audios) ? tracks.audios : [];
+    if (audios.length < 2) return null;
+    const isRu = (a) => /\b(ru|rus|russian)\b|рус|дубл|lostfilm|hdrezka|rhs|red head|jaskier|кубик|пифагор/i.test(`${a.lang || ''} ${a.language || ''} ${a.label || ''}`);
+    const isBad = (a) => /\b(uk|ukr|ua|eng|en)\b|украин|цікава|бабай|original|оригинал/i.test(`${a.lang || ''} ${a.language || ''} ${a.label || ''}`);
+    const defTrack = audios.find((a) => a.index === tracks.defaultAudioIndex) || audios[0];
+    if (defTrack && !isRu(defTrack) && isBad(defTrack)) {
+      return audios.find((a) => isRu(a)) || null;
+    }
+    return null;
+  }
+
+  async function play({ itemId, magnet = null, torrentPath = null, fileIndex = null, seasonNumber = null, episodeNumber = null, episodeLabel = '', altReleases = null, releaseMeta = null } = {}) {
     if (!window.streamDownloader?.watchStart || !window.CinemaPlayer) {
       throw Error('Потоковый плеер недоступен');
     }
@@ -267,6 +314,9 @@
     const item = snap?.items?.find((x) => x.id === itemId);
     const displayTitle = item ? item.localizedTitle || item.title : 'Просмотр';
     const subTitle = episodeLabel || (item?.kind === 'Сериал' ? 'Серия' : 'Подготовка видео');
+    const cachedRel = Array.isArray(altReleases) && altReleases.length
+      ? altReleases
+      : (window.__streamReleasesCache?.get?.(itemId) || []);
 
     window.StreamFilm?.close?.();
 
@@ -275,6 +325,10 @@
       itemId,
       displayTitle,
       magnet: magnet || null,
+      releaseMeta: releaseMeta || null,
+      altReleases: cachedRel,
+      autoSwitchedRu: false,
+      loadingReleases: false,
       fileIndex: Number.isInteger(fileIndex) ? fileIndex : null,
       seasonNumber: Number.isInteger(seasonNumber) ? seasonNumber : null,
       episodeNumber: Number.isInteger(episodeNumber) ? episodeNumber : null,
@@ -337,6 +391,8 @@
     // Плеер на экране сразу; что происходит с загрузкой, видно в нём самом
     window.CinemaPlayer.openStream(stopFromPlayer);
     window.CinemaPlayer.open({ item_id: itemId });
+    mountStreamTrackMenu(s);
+    if (!s.altReleases.length && item) void loadAltReleasesInBg(s, item);
     const resumeAt = readLocalResume(itemId, s.fileIndex, s.seasonNumber, s.episodeNumber)?.pos || 0;
     const clock = (n) => [Math.floor(n / 3600), Math.floor(n / 60) % 60, Math.floor(n % 60)].filter((v, i) => i || v).map((v, i) => (i ? String(v).padStart(2, '0') : v)).join(':');
     window.CinemaPlayer.loading({ posterId: item?.poster?.id || null, text: resumeAt > 30 ? 'Продолжаю с ' + clock(resumeAt) : 'Открываю…' });
@@ -369,6 +425,11 @@
         if (st.tracks && !s.tracks) {
           s.tracks = st.tracks;
           s.selectedAudioIndex = st.tracks.defaultAudioIndex ?? null;
+          const ruPref = pickPreferredRuTrack(st.tracks);
+          if (ruPref && !s.autoSwitchedRu) {
+            s.autoSwitchedRu = true;
+            s.selectedAudioIndex = ruPref.index;
+          }
         }
 
         if (!s.startedNative) {
@@ -453,6 +514,11 @@
           if (st.tracks && !s.tracks) {
             s.tracks = st.tracks;
             s.selectedAudioIndex = st.tracks.defaultAudioIndex ?? null;
+            const ruPref = pickPreferredRuTrack(st.tracks);
+            if (ruPref && !s.autoSwitchedRu) {
+              s.autoSwitchedRu = true;
+              void switchAudio(ruPref.index);
+            }
             mountStreamTrackMenu(s);
           }
           if (st.ready && st.mediaId && !s.attachedMediaId) {
@@ -503,5 +569,5 @@
     };
   }
 
-  window.StreamWatch = { play, seek: seekStream, switchAudio, status, cancel: () => cleanupSession(true) };
+  window.StreamWatch = { play, seek: seekStream, switchAudio, getResume: (itemId, sn, en) => readLocalResume(itemId, null, sn, en), status, cancel: () => cleanupSession(true) };
 })();

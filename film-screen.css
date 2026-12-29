@@ -128,7 +128,7 @@ body[data-theme="light"] .app-modal-scrim {
 
 .film-wrap::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.22);
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .film-wrap::-webkit-scrollbar-thumb:hover {
@@ -640,7 +640,7 @@ body[data-theme="light"] .app-modal-scrim {
 .film-meter-rail {
   position: relative;
   height: 6px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: linear-gradient(90deg, rgba(229, 83, 101, 0.28) 0%, rgba(238, 132, 71, 0.28) 28%, rgba(229, 181, 103, 0.3) 52%, rgba(79, 214, 156, 0.3) 76%, rgba(63, 216, 244, 0.34) 100%);
   margin: 4px 4px 2px;
 }
@@ -649,7 +649,7 @@ body[data-theme="light"] .app-modal-scrim {
   position: absolute;
   inset: 0 auto 0 0;
   width: var(--pct);
-  border-radius: 999px;
+  border-radius: 4px;
   background: linear-gradient(90deg, #e55365 0%, #e5b567 48%, #4fd69c 78%, var(--meter-color) 100%);
   box-shadow: 0 0 10px color-mix(in srgb, var(--meter-color) 55%, transparent);
   transition: width 120ms ease-out;
@@ -666,7 +666,7 @@ body[data-theme="light"] .app-modal-scrim {
   left: var(--pct);
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: 6px;
   background: var(--ink);
   border: 2.5px solid var(--meter-color);
   transform: translate(-50%, -50%);
@@ -1529,7 +1529,7 @@ body[data-theme="light"] .app-modal-scrim {
 .film-consensus-bar {
   width: 100%;
   height: 7px;
-  border-radius: 999px;
+  border-radius: 4px;
   background: color-mix(in srgb, var(--line) 85%, transparent);
   overflow: hidden;
 }
@@ -1537,7 +1537,7 @@ body[data-theme="light"] .app-modal-scrim {
 .film-consensus-fill {
   display: block;
   height: 100%;
-  border-radius: 999px;
+  border-radius: 4px;
   background: var(--accent);
 }
 

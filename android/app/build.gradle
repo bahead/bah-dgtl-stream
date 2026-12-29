@@ -1,0 +1,73 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePath = System.getenv('ANDROID_KEYSTORE_PATH')
+def keystorePass = System.getenv('ANDROID_KEYSTORE_PASS')
+def keyAliasName = System.getenv('ANDROID_KEY_ALIAS')
+def keyAliasPass = System.getenv('ANDROID_KEY_PASS')
+def hasReleaseKey = keystorePath && new File(keystorePath).exists() && keystorePass && keyAliasName && keyAliasPass
+
+android {
+    namespace 'ru.bah.stream'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'ru.bah.stream'
+        minSdk 23
+        targetSdk 34
+        versionCode 113
+        versionName '1.1.3'
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+    }
+
+    signingConfigs {
+        if (hasReleaseKey) {
+            release {
+                storeFile file(keystorePath)
+                storePassword keystorePass
+                keyAlias keyAliasName
+                keyPassword keyAliasPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+    implementation 'androidx.media3:media3-datasource-okhttp:1.4.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+}

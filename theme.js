@@ -8,17 +8,17 @@
     '</svg>';
 
   const NAV_ICONS = {
-    'Мой вкус': '<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/>',
-    'Избранное': '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
-    'История': '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
-    'Подборка': '<path d="M3 7h18M3 12h18M3 17h12"/><path d="m17 16 2 2 3-4"/>',
-    'Новинки': '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 8.5h18M7.5 4v4.5m9-4.5v4.5"/><path d="m10 12 4.5 2.5-4.5 2.5z"/>',
-    'Сериалы': '<rect x="3" y="5" width="18" height="13" rx="3"/><path d="M8 21h8M8.5 2.5 12 5l3.5-2.5"/>',
-    'Мультики': '<circle cx="12" cy="13" r="7.5"/><circle cx="5.5" cy="6" r="2.8"/><circle cx="18.5" cy="6" r="2.8"/><path d="M9.5 12h.01M14.5 12h.01M9.5 16c1.5 1.2 3.5 1.2 5 0"/>',
-    'Загрузки': '<path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5M4 16v4h16v-4"/>',
-    'Библиотека': '<rect x="3.5" y="4" width="7" height="16" rx="2"/><rect x="13.5" y="4" width="7" height="16" rx="2"/>',
-    'Источники': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4.2 4.8 4.2 13.2 0 18-4.2-4.8-4.2-13.2 0-18z"/>',
-    'Настройки': '<path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>'
+    'Мой вкус': '<path class="ico-l1" d="M4 7h16"/><path class="ico-l2" d="M4 12h16"/><path class="ico-l3" d="M4 17h16"/><circle class="ico-k1" cx="9" cy="7" r="2"/><circle class="ico-k2" cx="15" cy="12" r="2"/><circle class="ico-k3" cx="8" cy="17" r="2"/>',
+    'Избранное': '<path class="ico-star" d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/>',
+    'История': '<circle class="ico-dial" cx="12" cy="12" r="9"/><path class="ico-hand-h" d="M12 12V7.2"/><path class="ico-hand-m" d="M12 12l3.6 2.1"/>',
+    'Подборка': '<path class="ico-l1" d="M3 7h18"/><path class="ico-l2" d="M3 12h18"/><path class="ico-l3" d="M3 17h12"/><path class="ico-check" d="m17 16 2 2 3-4"/>',
+    'Новинки': '<rect x="3" y="8.5" width="18" height="11.5" rx="2.5"/><g class="ico-clap"><path d="M3 8.5V6.5A2.5 2.5 0 0 1 5.5 4h13A2.5 2.5 0 0 1 21 6.5v2Z"/><path d="M7.5 4v4.5M16.5 4v4.5"/></g><path class="ico-play" d="m10 11.8 4.8 2.6-4.8 2.6z"/>',
+    'Сериалы': '<rect x="3" y="5.5" width="18" height="13" rx="3"/><path d="M8 21h8"/><g class="ico-ant"><path d="M8.5 2.5 12 5.5l3.5-3"/></g>',
+    'Мультики': '<circle class="ico-ear-l" cx="5.5" cy="6" r="2.8"/><circle class="ico-ear-r" cx="18.5" cy="6" r="2.8"/><g class="ico-face"><circle cx="12" cy="13" r="7.5"/><path d="M9.5 12h.01M14.5 12h.01"/><path class="ico-smile" d="M9.5 16c1.5 1.2 3.5 1.2 5 0"/></g>',
+    'Загрузки': '<g class="ico-arrow"><path d="M12 3v11m-4.5-4.5L12 14l4.5-4.5"/></g><path d="M4 16v4h16v-4"/>',
+    'Библиотека': '<rect class="ico-p1" x="3.5" y="4" width="7" height="16" rx="2"/><rect class="ico-p2" x="13.5" y="4" width="7" height="16" rx="2"/>',
+    'Источники': '<g class="ico-globe"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c4.2 4.8 4.2 13.2 0 18-4.2-4.8-4.2-13.2 0-18z"/></g>',
+    'Настройки': '<g class="ico-gear"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></g>'
   };
 
   const svg = (s) => '<svg viewBox="0 0 24 24" aria-hidden="true">' + s + '</svg>';
@@ -42,7 +42,8 @@
   if (brand) {
     brand.tabIndex = 0;
     brand.setAttribute('role', 'button');
-    brand.setAttribute('aria-label', 'BAH.DGTL STREAM: на главную');
+    brand.title = 'BAH.DGTL STREAM v1.1.3 — на главную';
+    brand.setAttribute('aria-label', 'BAH.DGTL STREAM v1.1.3: на главную');
     const tap = () => { brand.classList.remove('is-tap'); void brand.offsetWidth; brand.classList.add('is-tap'); clearTimeout(tapTimer); tapTimer = setTimeout(() => brand.classList.remove('is-tap'), 1100); };
     let tapTimer = 0;
     brand.addEventListener('click', () => { tap(); document.querySelector('nav button[data-page="Подборка"]')?.click(); document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -94,7 +95,7 @@
 
   const choices = [
     ['coral', 'Liquid', 'radial-gradient(circle at 34% 30%, #ffb394, #ff5921 64%)'],
-    ['obsidian', 'Обсидиан', 'radial-gradient(circle at 32% 28%, #7df5b0, #8b5cf6 42%, #0a0910 78%)'],
+    ['obsidian', 'Обсидиан', 'radial-gradient(circle at 32% 28%, #cbf7ff, #3ed6ff 46%, #091724 82%)'],
     ['cyber', 'Ультра', 'linear-gradient(135deg, #9b72ff, #38e8ff)'],
     ['fog', 'Рубин', '#e35d73'],
     ['dark', 'Янтарь', '#e5b567'],

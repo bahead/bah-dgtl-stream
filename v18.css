@@ -11,9 +11,12 @@
 .family-head { margin: 0 0 20px; }
 .family-head.family-head h2 { margin: 0 0 4px; font-size: 18px; line-height: 1.2; }
 .family-head.family-head p { margin: 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
-.family-tile { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.family-tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .family-tile.is-new { animation: tile-in 520ms var(--bounce); }
-.family-tile .family-pick { flex: none; width: 100%; height: auto; justify-items: stretch; }
+.family-tile .family-pick { flex: none; display: grid; align-content: start; width: 100%; height: auto; gap: 0; padding: 0 0 10px 0; border: 0; background: transparent; box-shadow: none; justify-items: stretch; text-align: left; }
+.family-tile .family-pic { margin-bottom: 10px; overflow: hidden; isolation: isolate; }
+.family-tile .family-pick strong { margin: 0; padding: 0 4px; font-size: 14px; line-height: 1.25; }
+.family-tile .family-pick small { margin: 3px 0 0; padding: 0 4px; font-size: 12px; line-height: 1.3; }
 .family-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: auto; }
 .family-mark { min-height: 32px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: color-mix(in srgb, var(--accent) 7%, transparent); color: var(--ink); font-size: 12px; font-weight: 600; white-space: nowrap; }
 .family-mark:hover { background: var(--accent); color: var(--primary-ink, #111); }
@@ -64,10 +67,10 @@
 .film-rating-meter:has(.film-meter-input:focus-visible) .film-meter-stage { border-radius: 10px; outline: 2px solid var(--accent); outline-offset: 8px; }
 
 /* Подбор по золотому фонду */
-.gold-picks { margin: 0 0 30px; }
+.gold-picks { margin: 0 0 42px; }
 .gold-picks[hidden] { display: none; }
 .gold-picks .family-head h2 { font-size: 18px; }
-.family-pick .family-why { color: var(--muted); font-size: 12px; line-height: 1.3; }
+.family-pick .family-why { color: var(--muted); font-size: 11.5px; line-height: 1.3; margin-top: 3px; padding: 0 4px; }
 .gold-picks .family-row { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
 
 .film-face strong { overflow-wrap: break-word; hyphens: auto; }
@@ -94,7 +97,57 @@ body[data-theme="light"] .cinema-hero .hero-dots .hero-dot:not([aria-current="tr
 /* Сверка по канону 24.12: одно главное на экран, подпись ближе к своей картинке, чем к соседям */
 .family-row { gap: 28px 14px; }
 .family-pick strong, .later-row strong { font-size: 14px; }
-.gold-picks, .later-shelf, .family-shelf { margin-bottom: 36px; }
+.gold-picks, .later-shelf, .family-shelf { margin-bottom: 42px; }
+/* Безопасный отступ на заглушке без постера во всех темах, чтобы верхние бейджи не наезжали на «СЕРИАЛ · 2026» */
+.taste-list[data-layout="grid"] .media-cover:not(.has-poster) .cover-mark { top: 82px !important; }
+/* Глобально для ВСЕХ 6 не-Liquid тем: скрытая до hover 2-рядная панель действий на полке и в основной сетке */
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card) .cover-hover-actions {
+  position: absolute !important; left: 8px !important; right: 8px !important; bottom: 8px !important; top: auto !important; z-index: 6;
+  display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important; padding: 7px !important; border-radius: 12px !important;
+  background: rgba(12, 16, 24, 0.90) !important; backdrop-filter: blur(12px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48) !important;
+  opacity: 0; transform: translateY(6px); pointer-events: none;
+  transition: opacity 180ms ease, transform 240ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card):is(:hover, :focus-within) .cover-hover-actions {
+  opacity: 1; transform: translateY(0); pointer-events: auto;
+}
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card) .cover-hover-actions .cover-watch-btn {
+  grid-column: 1 / -1 !important; width: 100% !important; min-width: 0 !important;
+  height: 34px !important; min-height: 34px !important;
+  padding: 0 12px !important; border: 0 !important; border-radius: 8px !important;
+  display: inline-flex !important; align-items: center !important; justify-content: center !important;
+  background: var(--accent) !important; color: var(--primary-ink, #0b1118) !important;
+  font-size: 13px !important; font-weight: 700 !important; white-space: nowrap !important;
+  overflow: hidden; text-overflow: ellipsis;
+}
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card) .cover-hover-actions :is(.cover-mini-btn, .cover-fav-btn) {
+  grid-column: auto !important; position: relative !important;
+  width: 100% !important; min-width: 0 !important; height: 32px !important; min-height: 32px !important;
+  padding: 0 !important; gap: 0 !important; border: 0 !important; border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.14) !important; color: #f4f6fa !important;
+  font-size: 0 !important; line-height: 0 !important; display: grid !important; place-items: center !important;
+}
+body:not([data-theme="coral"]) .cover-hover-actions :is(.cover-mini-btn, .cover-fav-btn) svg { display: none !important; }
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card) .cover-hover-actions :is(.cover-mini-btn, .cover-fav-btn)::before {
+  content: ""; position: absolute !important; inset: 0 !important; margin: auto !important;
+  width: 16px !important; height: 16px !important; background: currentColor;
+  -webkit-mask: var(--ico) center / contain no-repeat;
+}
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card) .cover-hover-actions .cover-mini-btn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E"); }
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card) .cover-hover-actions .cover-mini-btn + .cover-mini-btn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6.5 6.5l11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E"); }
+body:not([data-theme="coral"]) :is(.family-tile, .taste-list[data-layout="grid"] .taste-card) .cover-hover-actions .cover-fav-btn { --ico: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z'/%3E%3C/svg%3E"); }
+/* Глобально: прямоугольные чёрточки вместо круглых точек пагинации Hero во всех 7 темах */
+.cinema-hero .hero-dots .hero-dot {
+  width: 10px !important; min-width: 10px !important; height: 6px !important; min-height: 6px !important; max-height: 6px !important;
+  border-radius: 2px !important;
+}
+.cinema-hero .hero-dots .hero-dot[aria-current="true"] {
+  width: 24px !important; min-width: 24px !important; border-radius: 2px !important;
+}
+/* Компактнее эквалайзер, чтобы строка «Жанр» в карточке фильма полностью помещалась на 960px */
+.eq-stage { height: 70px; }
 #player > .library-header { display: none; }
 .collection-copy small { font-size: 12px; }
 .collection-copy .collection-ratings { color: var(--text); font-weight: 600; }
@@ -142,11 +195,6 @@ main, aside, dialog, .film-wrap, .person-screen, .notif-popover, .cinema-player 
 .gold-picks .family-row, .family-shelf .family-row { gap: 28px 18px; }
 .family-tile .family-pic { border-radius: var(--radius-card, 10px); }
 
-/* Кнопки на обложке: главное строкой во всю ширину, под ним три ровных. Длинное слово больше не выталкивает звезду за край */
-.taste-list[data-layout="grid"] .cover-hover-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.taste-list[data-layout="grid"] .cover-hover-actions .cover-watch-btn { grid-column: 1 / -1; min-height: 38px; font-size: 14px; }
-.taste-list[data-layout="grid"] .cover-hover-actions :is(.cover-mini-btn, .cover-fav-btn) { width: 100%; min-width: 0; }
-.taste-list[data-layout="grid"] .taste-card .cover-hover-actions { background: linear-gradient(transparent, rgba(10, 12, 16, 0.94) 38%); }
 /* Семь скинов в один ряд */
 .theme-tones { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
 .theme-tones button { flex: 0 1 26px; min-width: 0; }

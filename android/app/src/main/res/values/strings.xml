@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BAH.DGTL STREAM</string>
+    <string name="torr_channel_name">Торрент-движок</string>
+    <string name="torr_running_text">Встроенный движок готов к просмотру</string>
+</resources>
