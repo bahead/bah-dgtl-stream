@@ -10,7 +10,7 @@
 
   const STORE_KEY = 'bah_stream_android_v113';
   const THEMES = [
-    { id: 'liquid-light', label: 'Liquid' },
+    { id: 'liquid-light', label: 'Liquid Light' },
     { id: 'liquid-dark', label: 'Liquid Dark' },
     { id: 'obsidian', label: 'Obsidian' },
     { id: 'noir', label: 'Noir' }
@@ -290,7 +290,7 @@
   function checkEngine() {
     const el = $('engine-status');
     if (!hasNative()) {
-      el.textContent = 'Превью (веб-режим)';
+      el.textContent = 'Автономный режим';
       return;
     }
     try {
@@ -550,7 +550,7 @@
     $('modal-title').textContent = it.title;
     $('modal-meta').textContent = [it.origTitle !== it.title ? it.origTitle : '', it.year, it.mediaType === 'tv' ? 'Сериал' : 'Фильм'].filter(Boolean).join(' · ');
     $('modal-ratings').innerHTML = it.rating
-      ? `<span class="imdb-pill"><strong>IMDb/TMDB</strong> ${it.rating.toFixed(1)}</span>`
+      ? `<span class="imdb-pill"><strong>IMDb</strong> ${it.rating.toFixed(1)}</span>`
       : '';
     $('modal-genres').innerHTML = (it.genres || []).slice(0, 4).map((g) => `<span class="g-chip">${escapeHtml(g)}</span>`).join('');
     $('modal-overview').textContent = it.overview || 'Описание пока не добавлено.';
@@ -711,7 +711,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'eq-bar' + (i <= current ? ' on' : '');
-      b.style.height = `${8 + i * 1.6}px`;
+      b.textContent = String(i);
       b.onclick = () => {
         store.ratings[k] = i;
         saveStore();

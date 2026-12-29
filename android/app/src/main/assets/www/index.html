@@ -11,9 +11,11 @@
     <header class="topbar">
       <div class="brand-wrap">
         <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none">
-            <rect x="2" y="2" width="28" height="28" rx="8" fill="currentColor" opacity="0.12"/>
-            <path d="M12.2 9.4L23.2 16L12.2 22.6V9.4Z" fill="currentColor"/>
+          <svg viewBox="0 0 512 512" fill="none">
+            <rect x="20" y="20" width="472" height="472" rx="116" fill="currentColor" opacity="0.1"/>
+            <g transform="translate(256 256) scale(0.84) translate(-256 -256)">
+              <path d="M142 94.907 C142 85.112 146.782 75.933 154.809 70.32 C162.837 64.708 173.099 63.367 182.299 66.73 L372.182 136.136 C381.565 139.565 387.842 148.449 387.942 158.438 C388.041 168.428 381.942 177.434 372.629 181.05 L273.717 219.451 C271.808 220.192 270.544 222.023 270.527 224.071 C270.51 226.119 271.744 227.97 273.64 228.742 L351.319 260.389 C362.615 264.991 370 275.974 370 288.172 L370 417.093 C370 426.888 365.218 436.067 357.191 441.68 C349.163 447.292 338.901 448.633 329.701 445.27 L139.818 375.864 C130.435 372.435 124.158 363.551 124.058 353.562 C123.959 343.572 130.058 334.566 139.371 330.95 L238.283 292.549 C240.192 291.808 241.456 289.977 241.473 287.929 C241.49 285.881 240.256 284.03 238.36 283.258 L160.681 251.611 C149.385 247.009 142 236.026 142 223.828 Z" fill="currentColor"/>
+            </g>
           </svg>
         </div>
         <div class="brand-text">
@@ -140,9 +142,11 @@
           </div>
 
           <div class="personal-rate">
-            <span>Моя оценка</span>
+            <div class="personal-rate-head">
+              <span>Моя оценка</span>
+              <strong id="modal-rate-val">—</strong>
+            </div>
             <div class="eq-bars" id="modal-eq"></div>
-            <strong id="modal-rate-val">—</strong>
           </div>
 
           <!-- Series selector -->
