@@ -11,37 +11,37 @@ permissions:
 
 jobs:
   build-mac:
-    name: macOS DMG (${{ matrix.arch }})
+    name: macOS DMG (arm64 + x64)
     runs-on: macos-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - arch: arm64
-            torr_file: TorrServer-darwin-arm64
-          - arch: x64
-            torr_file: TorrServer-darwin-amd64
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Download official TorrServer MatriX.152 (${{ matrix.arch }})
-        run: |
-          mkdir -p bin/torrserver
-          curl -fSL "https://github.com/YouROK/TorrServer/releases/download/MatriX.152/${{ matrix.torr_file }}" -o "bin/torrserver/${{ matrix.torr_file }}"
-          chmod +x "bin/torrserver/${{ matrix.torr_file }}"
-          test -s "bin/torrserver/${{ matrix.torr_file }}"
-          rm -f bin/torrserver/TorrServer-windows-amd64.exe
       - name: Install electron & electron-builder
         run: npm install --no-save electron@45.0.0 electron-builder@26
-      - name: Build DMG (${{ matrix.arch }})
+      - name: Build macOS arm64 DMG (with TorrServer darwin-arm64)
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
-        run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never
+        run: |
+          mkdir -p bin/torrserver
+          rm -f bin/torrserver/TorrServer-*
+          curl -fSL "https://github.com/YouROK/TorrServer/releases/download/MatriX.152/TorrServer-darwin-arm64" -o "bin/torrserver/TorrServer-darwin-arm64"
+          chmod +x "bin/torrserver/TorrServer-darwin-arm64"
+          test -s "bin/torrserver/TorrServer-darwin-arm64"
+          npx electron-builder --mac dmg --arm64 --publish never
+      - name: Build macOS x64 DMG (with TorrServer darwin-amd64)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          rm -f bin/torrserver/TorrServer-*
+          curl -fSL "https://github.com/YouROK/TorrServer/releases/download/MatriX.152/TorrServer-darwin-amd64" -o "bin/torrserver/TorrServer-darwin-amd64"
+          chmod +x "bin/torrserver/TorrServer-darwin-amd64"
+          test -s "bin/torrserver/TorrServer-darwin-amd64"
+          npx electron-builder --mac dmg --x64 --publish never
       - uses: actions/upload-artifact@v4
         with:
-          name: macos-${{ matrix.arch }}
+          name: macos-dmg
           path: dist/*.dmg
 
   build-win:
