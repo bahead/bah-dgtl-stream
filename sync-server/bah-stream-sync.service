@@ -1,0 +1,32 @@
+[Unit]
+Description=BAH.DGTL STREAM encrypted history mailbox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=bah-stream-sync
+StateDirectoryMode=0700
+Environment=SYNC_DIR=/var/lib/bah-stream-sync PORT=3821 NODE_ENV=production
+ExecStart=/usr/bin/node --max-old-space-size=96 /opt/bah-stream-sync/server.cjs
+Restart=always
+RestartSec=3
+MemoryMax=160M
+CPUQuota=40%
+TasksMax=64
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+IPAddressDeny=any
+IPAddressAllow=localhost
+
+[Install]
+WantedBy=multi-user.target

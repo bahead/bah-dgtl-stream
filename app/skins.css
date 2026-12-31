@@ -1,0 +1,159 @@
+/* Скины: не перекраска, а своя раскладка. Янтарь — базовая (меню слева, stream.css + v11.css), Ультра — док снизу (v11.css). */
+
+/* ── НУАР: чёрно-белое кино. Меню строкой сверху, крупный заголовок, кадры без цвета, цвет приходит под курсором ── */
+body[data-theme="graphite"] {
+  --bg: #0a0a0b; --side: #0a0a0b; --surface: #141416; --well: #101012; --raised: #1c1c1f; --ink: #ffffff; --text: #dadadc; --muted: #98989d; --subtle: #6c6c72;
+  --line: #29292d; --tile-border: #29292d; --accent: #ffffff; --accentDeep: #ffffff; --accentLight: #232326; --primary-ink: #0a0a0b; --chip: #1a1a1d; --bar: #0a0a0b; --soft: #232326;
+  --navtext: #a5a5aa; --brand: #ffffff; --secondary: #c4c4c8; --hover: #1a1a1d; --selected: #222225; --hero-start: #141416; --hero-end: #1f1f22; --ok: #e8e8ea; --warn: #e8e8ea;
+  --gold: #f1f1f1; --crown: #ffffff; --c-no: #a9a9af; --c-seen: #ffffff; --c-fav: #ffffff; --c-trailer: #d2d2d6; --danger: #c9c9ce; --radius-card: 6px; --radius-control: 6px; --radius-shell: 10px;
+}
+body[data-theme="graphite"]:not([data-tv="on"]) .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+body[data-theme="graphite"]:not([data-tv="on"]) aside { flex-flow: row nowrap; align-items: center; gap: 20px; padding: 14px 136px 14px 28px; border: 0; border-bottom: 1px solid var(--line); overflow: visible; -webkit-app-region: drag; }
+body[data-theme="graphite"]:not([data-tv="on"]) aside > * { -webkit-app-region: no-drag; }
+body[data-theme="graphite"]:not([data-tv="on"]) aside .brand { margin: 0; flex: none; }
+body[data-theme="graphite"]:not([data-tv="on"]) :is(.nav-group, aside .note, .theme-switch > span) { display: none !important; }
+body[data-theme="graphite"]:not([data-tv="on"]) aside nav { display: flex; flex-flow: row nowrap; flex: 1; min-width: 0; gap: 2px; margin: 0; padding: 0; overflow: visible; }
+body[data-theme="graphite"]:not([data-tv="on"]) aside nav button { width: auto; height: 40px; padding: 0 clamp(4px, 0.55vw, 14px); gap: 8px; border: 0; border-radius: 6px; font-size: 14px; }
+body[data-theme="graphite"] aside nav button svg { display: none; }
+body[data-theme="graphite"]:not([data-tv="on"]) aside nav button.active { background: #fff; color: #0a0a0b; }
+body[data-theme="graphite"] aside nav button.active::before { display: none; }
+body[data-theme="graphite"] main > header { margin-bottom: 30px; }
+body[data-theme="graphite"]:not([data-tv="on"]) .theme-switch { margin: 0; padding: 0; flex: none; }
+body[data-theme="graphite"] .theme-tones { flex-wrap: nowrap; }
+body[data-theme="graphite"]:not([data-tv="on"]) main { padding: 28px clamp(32px, 5vw, 88px) 48px; }
+body[data-theme="graphite"] #heading { font-size: clamp(48px, 7vw, 96px); font-weight: 800; letter-spacing: -0.055em; line-height: 0.9; }
+body[data-theme="graphite"] .heading-count { font-size: 20px; font-weight: 300; align-self: flex-start; }
+body[data-theme="graphite"] :is(.media-cover .real-poster, .hero-visual img, .film-row-pic img, .resume-card img, .family-pic img, .person-cover img, .film-face-pic img, .film-still-thumb img, .notif-pic img) { filter: grayscale(1) contrast(1.08); transition: filter 420ms var(--out), transform 520ms var(--out), opacity 260ms; }
+body[data-theme="graphite"] :is(.taste-card:hover .real-poster, .history-poster-card:hover .real-poster, .cinema-hero:hover .hero-visual img, .film-row:hover .film-row-pic img, .resume-card:hover img, .family-pick:hover img, .person-cover:hover img, .film-face:hover img, .film-still-thumb:hover img, .notif-item:hover img) { filter: none; }
+body[data-theme="graphite"] :is(.media-cover, .cinema-hero, .film-row-pic, .person-cover, .family-pic, .film-still-thumb, .film-face-pic, .resume-card, .hero-visual) { border-radius: 4px !important; }
+body[data-theme="graphite"] .taste-list[data-layout="grid"] { gap: 32px 10px; }
+body[data-theme="graphite"] .cinema-hero { border: 0; min-height: 420px; }
+body[data-theme="graphite"] .hero-copy h2 { font-size: clamp(40px, 5vw, 72px); letter-spacing: -0.045em; line-height: 0.92; }
+body[data-theme="graphite"] .brand-mark { border-radius: 6px; }
+body[data-theme="graphite"] :is(.primary, .film-play, .hero-play, .catalog-refresh-button) { background: #fff; color: #0a0a0b; }
+body[data-theme="graphite"] .svc-mark.is-kp { background: #fff; color: #0a0a0b; box-shadow: none; } body[data-theme="graphite"] .svc-mark.is-imdb { background: #d9d9dc; color: #0a0a0b; box-shadow: none; }
+body[data-theme="graphite"] :is(a.film-rating-link:hover, .film-rating:hover, .hero-mark:hover, .film-row:hover) .svc-mark.is-kp { background: linear-gradient(135deg, #ff7000 0%, #ff2e00 100%); color: #fff; }
+body[data-theme="graphite"] :is(a.film-rating-link:hover, .film-rating:hover, .hero-mark:hover, .film-row:hover) .svc-mark.is-imdb { background: linear-gradient(160deg, #ffd84a 0%, #f5c518 60%, #e0ae00 100%); color: #111318; }
+body[data-theme="graphite"] .cover-honor:not(.is-nom) { background: #fff; color: #0a0a0b; }
+body[data-theme="graphite"] .cover-quality-badge.is-super.is-super { background: #fff !important; color: #0a0a0b; }
+
+/* ── РУБИН: кинозал. Узкая рейка значков слева, занавес, афиша во весь экран, крупные плакаты ── */
+body[data-theme="fog"]:not([data-tv="on"]) .shell { grid-template-columns: 84px minmax(0, 1fr); }
+body[data-theme="fog"]:not([data-tv="on"]) aside { align-items: center; gap: 18px; padding: 22px 0 20px; border: 0; background: linear-gradient(180deg, #2a0c15, #14070b 70%); overflow: visible; z-index: 25; }
+body[data-theme="fog"]:not([data-tv="on"]) aside .brand { margin: 0 0 6px; }
+body[data-theme="fog"]:not([data-tv="on"]) :is(.nav-group, aside .note, .theme-switch > span) { display: none !important; }
+body[data-theme="fog"]:not([data-tv="on"]) aside nav { display: grid; gap: 6px; justify-items: center; overflow: visible; }
+body[data-theme="fog"]:not([data-tv="on"]) aside nav button { position: relative; justify-content: center; width: 52px; height: 48px; padding: 0; gap: 0; border: 0; border-radius: 12px; }
+body[data-theme="fog"] aside nav button svg { width: 22px; height: 22px; }
+body[data-theme="fog"]:not([data-tv="on"]) aside nav button.active { background: linear-gradient(135deg, #ff6b80, #b32742); color: #fff; }
+body[data-theme="fog"] aside nav button.active::before { display: none; }
+body[data-theme="fog"]:not([data-tv="on"]) aside .nav-label { display: block; position: absolute; left: calc(100% + 12px); top: 50%; padding: 9px 14px; border-radius: 10px; background: #3a1420; color: #fff; font-size: 14px; white-space: nowrap; opacity: 0; transform: translate(-8px, -50%); pointer-events: none; transition: opacity 140ms, transform 420ms var(--bounce); }
+body[data-theme="fog"]:not([data-tv="on"]) aside nav button:is(:hover, :focus-visible) .nav-label { opacity: 1; transform: translate(0, -50%); }
+body[data-theme="fog"]:not([data-tv="on"]) .nav-badge { position: absolute; top: 2px; right: 2px; margin: 0; }
+body[data-theme="fog"] .theme-tones { display: grid; justify-items: center; gap: 4px; }
+body[data-theme="fog"] .app-frame { background: radial-gradient(ellipse 60% 50% at 60% -10%, rgba(227, 93, 115, 0.22), transparent 70%), var(--bg); }
+body[data-theme="fog"]:not([data-tv="on"]) main { padding-inline: clamp(24px, 3vw, 56px); }
+body[data-theme="fog"] .cinema-hero { min-height: min(62vh, 640px); border: 0; border-radius: 20px; }
+body[data-theme="fog"] .cinema-hero .hero-visual { display: none; }
+body[data-theme="fog"] .cinema-hero { grid-template-columns: minmax(0, 1fr); align-items: end; }
+body[data-theme="fog"] .cinema-hero:has(.hero-backdrop)::after { background: linear-gradient(0deg, rgba(17, 6, 10, 0.96) 8%, rgba(17, 6, 10, 0.55) 48%, rgba(17, 6, 10, 0.1) 78%); }
+body[data-theme="fog"] .hero-backdrop { opacity: 1; filter: none; }
+body[data-theme="fog"] .hero-copy { max-width: 760px; }
+body[data-theme="fog"] .hero-copy h2 { font-size: clamp(40px, 4.6vw, 68px); line-height: 0.95; letter-spacing: -0.04em; }
+body[data-theme="fog"] .taste-list[data-layout="grid"] { grid-template-columns: repeat(auto-fill, minmax(224px, 1fr)); gap: 32px 22px; }
+body[data-theme="fog"] .taste-list[data-layout="grid"] .media-cover { border-radius: 16px; }
+
+/* ── СВЕТЛАЯ: журнал. Меню — белая карточка на светлом столе, белая афиша, подписи под обложкой крупнее ── */
+body[data-theme="light"] { --bg: #eef0f3; --side: #ffffff; --well: #f4f5f8; }
+body[data-theme="light"]:not([data-tv="on"]) .shell { grid-template-columns: 236px minmax(0, 1fr); }
+body[data-theme="light"]:not([data-tv="on"]) aside { margin: 16px 0 16px 16px; padding: 20px 14px 16px; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 18px 44px rgba(15, 23, 42, 0.08); }
+body[data-theme="light"]:not([data-tv="on"]) aside nav button.active { background: #111318; color: #fff; border-color: transparent; }
+body[data-theme="light"] aside nav button.active::before { display: none; }
+body[data-theme="light"]:not([data-tv="on"]) main { padding-inline: 28px 32px; }
+body[data-theme="light"] .cinema-hero, body[data-theme="light"] .cinema-hero:has(.hero-backdrop) { --ink: #111318; --text: #2a2f3a; --muted: #5d6573; --gold: #8a6410; --accentDeep: #9a5d06; --ok: #1d7a4a; border: 0; border-radius: 20px; background: #fff; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 18px 44px rgba(15, 23, 42, 0.08); }
+body[data-theme="light"] .cinema-hero .hero-backdrop { opacity: 0.16; filter: blur(30px) saturate(1.5); }
+body[data-theme="light"] .cinema-hero:has(.hero-backdrop)::after { background: linear-gradient(90deg, #fff 30%, rgba(255, 255, 255, 0.72)); }
+body[data-theme="light"] .cinema-hero:has(.hero-backdrop) :is(.hero-eyebrow, .hero-fav-banner, .hero-people b) { color: #9a5d06; }
+body[data-theme="light"] .cinema-hero:has(.hero-backdrop) :is(.hero-meta, .hero-genres, .hero-synopsis, h2) { color: var(--ink); text-shadow: none; }
+body[data-theme="light"] .cinema-hero:has(.hero-backdrop) .hero-quality-pill { color: #1d7a4a; }
+body[data-theme="light"] .cinema-hero .hero-secondary, body[data-theme="light"] .cinema-hero .hero-switch > button { background-color: #f4f5f8; color: #111318; border-color: rgba(17, 19, 24, 0.12); }
+body[data-theme="light"] .hero-visual { box-shadow: 0 24px 48px rgba(15, 23, 42, 0.26); }
+body[data-theme="light"] .hero-copy h2 { font-weight: 800; letter-spacing: -0.04em; }
+body[data-theme="light"] .taste-list[data-layout="grid"] { gap: 28px 18px; }
+body[data-theme="light"] .taste-list[data-layout="grid"] .media-cover { border: 0; border-radius: 14px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14); }
+body[data-theme="light"] .film-row { border: 0; margin-bottom: 8px; padding: 0 8px 0 14px; border-radius: 14px; background: #fff; }
+body[data-theme="light"] :is(.film-screen, .person-screen) { background: #fff; }
+body[data-theme="light"] .film-actions button:not(.film-play)[aria-pressed="true"] { color: #111318; }
+
+/* Узкое окно: в «Нуаре» меню переносится, а не прокручивается вбок */
+@media (max-width: 1180px) {
+  body[data-theme="graphite"]:not([data-tv="on"]) aside { flex-wrap: wrap; gap: 10px 20px; }
+  body[data-theme="graphite"]:not([data-tv="on"]) aside nav { order: 3; flex: 1 1 100%; }
+  body[data-theme="graphite"]:not([data-tv="on"]) .theme-switch { margin-left: auto; }
+}
+@media (max-width: 900px) {
+  body[data-theme="graphite"]:not([data-tv="on"]) aside nav { flex-wrap: wrap; }
+  body[data-theme="light"]:not([data-tv="on"]) .shell { grid-template-columns: 92px minmax(0, 1fr); }
+}
+
+/* Доводка */
+body[data-theme="light"] .cinema-hero .hero-dots .hero-dot { background-color: rgba(17, 19, 24, 0.24); }
+body[data-theme="light"] .cinema-hero .hero-dots .hero-dot[aria-current="true"] { background-color: var(--accent); }
+body[data-theme="light"] .cinema-hero .hero-counter { color: #5d6573; }
+body[data-theme="graphite"] :is(.cover-score-badge i, .cover-score-badge.is-imdb i) { color: #a5a5aa; }
+body[data-theme="graphite"] .taste-list[data-layout="grid"] .cover-rating-stack .cover-score-badge.is-rt { color: #d6d6da !important; }
+body[data-theme="graphite"] .cover-ready-badge.is-online { color: #fff !important; }
+
+/* ── v17: логотип цвета темы, клики под верхней полосой, чёрно-белая внутрянка ── */
+/* Полоса окна прозрачна для мыши: раньше она накрывала меню, кружки тем и логотип */
+.window-titlebar { pointer-events: none; }
+.window-titlebar .window-controls { pointer-events: auto; }
+body[data-theme="graphite"]:not([data-tv="on"]) aside nav { -webkit-app-region: drag; }
+body[data-theme="graphite"]:not([data-tv="on"]) aside nav button { -webkit-app-region: no-drag; }
+
+/* Знак: плашка цвета темы, та же высота, что у надписи; «BAH.DGTL» подхватывает этот цвет */
+body[data-theme="dark"] { --mark-bg: #e5b567; --mark-ink: #0c0d11; --mark-text: #e5b567; }
+body[data-theme="graphite"] { --mark-bg: #ffffff; --mark-ink: #0a0a0b; --mark-text: #ffffff; }
+body[data-theme="fog"] { --mark-bg: #e35d73; --mark-ink: #1c060c; --mark-text: #f0788c; }
+body[data-theme="cyber"] { --mark-bg: linear-gradient(135deg, #9b72ff, #38e8ff); --mark-ink: #0b0d1c; --mark-text: #38e8ff; }
+body[data-theme="light"] { --mark-bg: linear-gradient(135deg, #ffffff, #dfe4ec); --mark-ink: #111318; --mark-text: #5d6573; }
+body[data-theme="light"] .brand-mark { box-shadow: inset 0 0 0 1px #c3cad6, 0 4px 10px rgba(15, 23, 42, 0.1); }
+/* Узкая рейка и док: надпись выезжает рядом со знаком, как подписи меню */
+body:is([data-theme="fog"], [data-theme="cyber"]):not([data-tv="on"]) .brand { position: relative; }
+body:is([data-theme="fog"], [data-theme="cyber"]):not([data-tv="on"]) aside .brand-copy { display: grid; position: absolute; z-index: 40; box-sizing: content-box; padding: 12px 14px; border-radius: 12px; opacity: 0; pointer-events: none; transition: opacity 140ms, transform 420ms var(--bounce); }
+body[data-theme="fog"]:not([data-tv="on"]) aside .brand-copy { left: calc(100% + 14px); top: -6px; gap: 26px; padding: 16px 18px 30px; background: #2a0c15; transform: translateX(-10px); }
+body[data-theme="cyber"]:not([data-tv="on"]) aside .brand-copy { left: -8px; bottom: calc(100% + 18px); background: #14122e; transform: translateY(10px); }
+body:is([data-theme="fog"], [data-theme="cyber"]):not([data-tv="on"]) aside .brand:is(:hover, :focus-visible) .brand-copy { opacity: 1; transform: none; }
+
+/* Нуар внутри: постеры, фон и портреты без цвета, цвет приходит под курсором */
+body[data-theme="graphite"] .hero-backdrop { filter: blur(26px) grayscale(1) contrast(1.05); }
+body[data-theme="graphite"] .film-backdrop { filter: blur(26px) grayscale(1) brightness(0.5); }
+body[data-theme="graphite"] :is(.film-art img, .person-photo img, .person-head img) { filter: grayscale(1) contrast(1.06); transition: filter 420ms var(--out); }
+body[data-theme="graphite"] :is(.film-art:hover img, .person-photo:hover img, .person-head img:hover) { filter: none; }
+body[data-theme="graphite"] .person-scale { --accent: #55555c; }
+body[data-theme="graphite"] .person-year h3 { --accent: #55555c; }
+body[data-theme="graphite"] .person-seen:not([aria-pressed="true"]) { border-color: #4a4a50; background-color: transparent; color: #c4c4c8; }
+/* Состояния в «Нуаре» различаются яркостью и заливкой, а не цветом */
+body[data-theme="graphite"] .cover-quality-badge.is-warn.is-warn { background: #0a0a0b !important; border-color: #ffffff !important; color: #ffffff !important; }
+body[data-theme="graphite"] .cover-audio-ru-badge.cover-audio-ru-badge { background: rgba(10, 10, 11, 0.86) !important; border-color: #6f6f76 !important; color: #ffffff !important; }
+body[data-theme="graphite"] .notif-kind.is-ru { background-color: #2a2a2e; color: #ffffff; }
+body[data-theme="graphite"] :is(.taste-dist-seg, .taste-metric-dot).seg-ready { background: #ffffff; }
+body[data-theme="graphite"] :is(.taste-dist-seg, .taste-metric-dot).seg-review { background: #b4b4ba; }
+body[data-theme="graphite"] :is(.taste-dist-seg, .taste-metric-dot).seg-watched { background: #77777e; }
+body[data-theme="graphite"] :is(.taste-dist-seg, .taste-metric-dot).seg-reject { background: #3c3c42; }
+body[data-theme="graphite"] .genre-chip.is-low { background-color: transparent; border-color: #4a4a50; color: #98989d; text-decoration: line-through; }
+body[data-theme="graphite"] .collection-art { filter: grayscale(1) contrast(1.06); transition: filter 420ms var(--out); }
+body[data-theme="graphite"] :is(.collection-art:hover, *:hover > .collection-art) { filter: none; }
+body[data-theme="graphite"] .cinema-hero:has(.hero-backdrop) { --ink: #ffffff; --text: #dadadc; --muted: #a5a5aa; }
+body[data-theme="graphite"] .cinema-hero:has(.hero-backdrop) :is(h2, .hero-synopsis, .hero-meta, .hero-genres) { color: var(--ink); }
+/* Полоса, за которую тянут окно, начинается правее меню: Windows забирает у страницы все клики под ней */
+body:not([data-tv="on"]) .window-titlebar { left: 260px; }
+body[data-theme="fog"]:not([data-tv="on"]) .window-titlebar { left: 100px; }
+body[data-theme="cyber"]:not([data-tv="on"]) .window-titlebar { left: 0; }
+body[data-theme="graphite"]:not([data-tv="on"]) .window-titlebar { left: auto; width: 136px; }
+/* В «Нуаре» окно тянут за пустое место меню и за заголовок; сама шапка не перекрывает кнопки окна */
+body[data-theme="graphite"]:not([data-tv="on"]) aside { -webkit-app-region: none; }
+body[data-theme="graphite"]:not([data-tv="on"]) #heading { -webkit-app-region: drag; }
+
+body[data-theme="graphite"] .download-art img { filter: grayscale(1); }
+body[data-theme="light"] .taste-info-total { color: #8a5a00; }

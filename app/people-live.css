@@ -1,0 +1,13 @@
+/* Живые люди: общее для компьютера и телефона, движение — people-live.js */
+.pl-pic.pl-pic { position: relative; overflow: hidden; transform: perspective(420px) rotateX(var(--pl-rx, 0deg)) rotateY(var(--pl-ry, 0deg)); transition: transform 620ms var(--bounce), scale 560ms var(--bounce), box-shadow 260ms; }
+.pl-pic.pl-pic.is-near { z-index: 2; scale: 1.09; transition: transform 90ms ease-out, scale 520ms var(--bounce), box-shadow 260ms; }
+.pl-pic.pl-pic.is-in { scale: 0.9; transition: transform 90ms ease-out, scale 90ms cubic-bezier(0.3, 0, 0.3, 1); }
+.pl-pic.pl-pic > img { scale: 1.02; translate: var(--pl-px, 0) var(--pl-py, 0); transform: none; transition: scale 620ms var(--bounce), translate 620ms var(--bounce); }
+.pl-pic.pl-pic.is-near > img { scale: 1.16; transition: scale 520ms var(--bounce), translate 90ms ease-out; }
+.pl-pic.pl-pic::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; background: radial-gradient(circle at var(--pl-gx, 50%) var(--pl-gy, 30%), rgba(255, 255, 255, 0.42), transparent 60%); opacity: 0; transition: opacity 240ms; pointer-events: none; }
+.pl-pic.pl-pic.is-near::after { opacity: 1; }
+.pl-wave { position: absolute; z-index: 2; border-radius: 50%; background: radial-gradient(circle, transparent 36%, rgba(255, 255, 255, 0.8) 60%, transparent 72%); pointer-events: none; }
+.pl-layer { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; pointer-events: none; }
+.pl-award { position: fixed; z-index: 2000; fill: url(#pl-gold); stroke: #fff3c4; stroke-width: 0.35; stroke-linejoin: round; filter: drop-shadow(0 8px 10px rgba(60, 30, 0, 0.42)); transform-origin: 50% 88%; pointer-events: none; overflow: visible; }
+.pl-award.is-star { transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: reduce) { .pl-pic.pl-pic { transform: none; scale: none !important; } }

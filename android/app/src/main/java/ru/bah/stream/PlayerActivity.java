@@ -49,7 +49,7 @@ public class PlayerActivity extends AppCompatActivity {
     public static final String EXTRA_SUBTITLE = "subtitle";
     public static final String EXTRA_START_MS = "start_ms";
     public static final String EXTRA_ITEM_ID = "item_id";
-    public static final String EXTRA_MAGNET = "magnet";
+    public static final String EXTRA_MAGNET = "link";
     public static final String EXTRA_RELEASE_JSON = "release_json";
     public static final String EXTRA_RESULT_POS = "position_ms";
     public static final String EXTRA_RESULT_DUR = "duration_ms";
@@ -65,7 +65,7 @@ public class PlayerActivity extends AppCompatActivity {
     private String title;
     private String subtitle;
     private String itemId;
-    private String magnet;
+    private String link;
     private String releaseJson;
     private long lastPosMs = 0L;
     private long lastDurMs = 0L;
@@ -81,7 +81,7 @@ public class PlayerActivity extends AppCompatActivity {
         title = getIntent().getStringExtra(EXTRA_TITLE);
         subtitle = getIntent().getStringExtra(EXTRA_SUBTITLE);
         itemId = getIntent().getStringExtra(EXTRA_ITEM_ID);
-        magnet = getIntent().getStringExtra(EXTRA_MAGNET);
+        link = getIntent().getStringExtra(EXTRA_MAGNET);
         releaseJson = getIntent().getStringExtra(EXTRA_RELEASE_JSON);
         long startMs = getIntent().getLongExtra(EXTRA_START_MS, 0L);
 
@@ -137,7 +137,7 @@ public class PlayerActivity extends AppCompatActivity {
             .build();
 
         OkHttpDataSource.Factory dataSourceFactory = new OkHttpDataSource.Factory(client)
-            .setUserAgent("BAH.DGTL-STREAM/1.1.3 (Android)");
+            .setUserAgent("BAH.DGTL-STREAM/" + BuildConfig.VERSION_NAME + " (Android)");
 
         trackSelector = new DefaultTrackSelector(this);
         trackSelector.setParameters(
@@ -356,7 +356,7 @@ public class PlayerActivity extends AppCompatActivity {
         res.putExtra(EXTRA_RESULT_POS, lastPosMs);
         res.putExtra(EXTRA_RESULT_DUR, lastDurMs);
         res.putExtra(EXTRA_ITEM_ID, itemId);
-        res.putExtra(EXTRA_MAGNET, magnet);
+        res.putExtra(EXTRA_MAGNET, link);
         res.putExtra(EXTRA_RELEASE_JSON, releaseJson);
         setResult(RESULT_OK, res);
         finish();

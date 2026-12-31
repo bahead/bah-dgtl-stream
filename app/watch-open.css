@@ -1,0 +1,6 @@
+.places-list { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin: 18px 0 0; }
+.places-list button { min-height: 46px; border-radius: 12px; font-size: 15px; }
+.places-list button { grid-column: span 2; }
+.places-list button:nth-child(4), .places-list button:nth-child(5) { grid-column: span 3; }
+.places-list .primary { grid-column: 1 / -1; }
+.places-dialog .stream-confirm-msg:empty { display: none; }

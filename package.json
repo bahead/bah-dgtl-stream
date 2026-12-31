@@ -1,35 +1,25 @@
 {
-  "name": "bah-dgtl-stream",
-  "productName": "BAH.DGTL STREAM",
-  "version": "1.1.3",
-  "description": "Персональный торрент-кинотеатр BAH.DGTL STREAM",
-  "main": "main.js",
+  "name": "bah-dgtl-stream-build",
+  "private": true,
+  "version": "1.2.0",
+  "scripts": {
+    "start": "electron app",
+    "win": "electron-builder --win portable --x64 --publish never",
+    "mac": "electron-builder --mac dmg --publish never"
+  },
   "build": {
     "appId": "ru.bah.stream",
     "productName": "BAH.DGTL STREAM",
+    "electronVersion": "45.0.0",
     "asar": true,
     "asarUnpack": [
       "stream.ico",
       "stream-icon.png"
     ],
     "directories": {
+      "app": "app",
       "output": "dist"
     },
-    "files": [
-      "**/*",
-      "!android/**",
-      "!bin/**",
-      "!dist/**",
-      "!.github/**",
-      "!README.md",
-      "!.gitignore"
-    ],
-    "extraResources": [
-      {
-        "from": "bin",
-        "to": "bin"
-      }
-    ],
     "win": {
       "target": [
         {
@@ -39,14 +29,14 @@
           ]
         }
       ],
-      "icon": "stream.ico"
+      "icon": "app/stream.ico"
     },
     "portable": {
       "artifactName": "BAH.DGTL-STREAM-v${version}-win-x64.exe"
     },
     "mac": {
       "category": "public.app-category.entertainment",
-      "icon": "stream-icon.png",
+      "icon": "app/stream-icon.png",
       "identity": null,
       "hardenedRuntime": false,
       "gatekeeperAssess": false,

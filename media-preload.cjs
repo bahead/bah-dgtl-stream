@@ -1,5 +1,0 @@
-'use strict';const {contextBridge,ipcRenderer}=require('electron');
-const call=(action,payload)=>{const r=ipcRenderer.sendSync('catalog:local',action,payload);if(!r?.ok)throw Error(r?.error||'Catalog unavailable');return r.value};
-const invoke=async(channel,action,payload)=>{const r=await ipcRenderer.invoke(channel,action,payload);if(!r?.ok)throw Error(r?.error||'Unavailable');return r.value};
-contextBridge.exposeInMainWorld('streamCatalog',{initialize:p=>call('initialize',p),load:()=>call('load'),save:(s,revision)=>call('save',{s,revision}),importRatings:ids=>invoke('metadata:local','ratings',ids),choosePoster:()=>invoke('metadata:local','poster'),readPoster:id=>invoke('metadata:local','readPoster',id)});
-contextBridge.exposeInMainWorld('streamMedia',{list:()=>invoke('media:local','list'),attach:itemId=>invoke('media:local','attach',itemId),detach:id=>invoke('media:local','detach',id),progress:(id,position,duration,ended)=>invoke('media:local','progress',{id,position,duration,ended})});

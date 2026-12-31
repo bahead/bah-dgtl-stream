@@ -2,115 +2,83 @@
 
 **English** · [Русский](README.ru.md)
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.png">
-  <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.png">
-  <img alt="BAH.DGTL STREAM — Personal torrent cinema for Windows, macOS & Android/TV" src="assets/hero-dark.png" width="100%">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark-en.webp"><img alt="BAH.DGTL STREAM: movies that match your taste, on desktop and phone" src="assets/hero-light-en.webp" width="100%"></picture>
 
-<br>
+<a href="https://github.com/bahead/bah-dgtl-stream/releases/download/v1.2.0/BAH.DGTL-STREAM-v1.2.0-win-x64.exe"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/get-win-dark.webp"><img alt="Windows" src="assets/get-win-light.webp" width="19%"></picture></a><a href="https://github.com/bahead/bah-dgtl-stream/releases/download/v1.2.0/BAH.DGTL-STREAM-v1.2.0-mac-arm64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/get-mac-dark.webp"><img alt="Mac, Apple Silicon" src="assets/get-mac-light.webp" width="19%"></picture></a><a href="https://github.com/bahead/bah-dgtl-stream/releases/download/v1.2.0/BAH.DGTL-STREAM-v1.2.0-mac-x64.dmg"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/get-intel-dark.webp"><img alt="Mac, Intel" src="assets/get-intel-light.webp" width="19%"></picture></a><a href="https://github.com/bahead/bah-dgtl-stream/releases/download/v1.2.0/BAH.DGTL-STREAM-v1.2.0-android.apk"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/get-android-dark.webp"><img alt="Android" src="assets/get-android-light.webp" width="19%"></picture></a><a href="https://bahead.github.io/bah-dgtl-stream/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/get-ios-dark.webp"><img alt="iPhone" src="assets/get-ios-light.webp" width="19%"></picture></a>
 
-# BAH.DGTL STREAM
-
-**Personal torrent cinema for Windows, macOS, Android, Android TV & projectors — smart taste picks, progressive TorrServer playback, 7 handcrafted skins, zero ads, local-first.**
-
-<p>
-  <a href="https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.3"><img src="https://img.shields.io/github/v/release/bahead/bah-dgtl-stream?style=flat-square&color=f05a28&label=release" alt="Release"></a>
-  <a href="https://github.com/bahead/bah-dgtl-stream/releases"><img src="https://img.shields.io/github/downloads/bahead/bah-dgtl-stream/total?style=flat-square&color=222730&label=downloads" alt="Downloads"></a>
-  <img src="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Android%20%26%20TV-1e222a?style=flat-square" alt="Platforms">
-  <img src="https://img.shields.io/badge/TorrServer-MatriX.152%20(GPL--3.0)-3a463f?style=flat-square" alt="TorrServer GPL-3.0">
-  <img src="https://img.shields.io/badge/data-local--first-2d6a4f?style=flat-square" alt="Local-First">
-</p>
-
-[Download v1.1.3](#-download) · [What's New](#-whats-new-in-v113) · [Visual Tour](#-visual-tour) · [How It Works](#-how-it-works) · [Install Guide](#-installation--first-run)
+Free, no sign-up. 6 MB on a phone. The interface is in Russian
 
 </div>
 
----
+<br>
 
-## 📦 Download
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/bento-dark-en.webp"><img alt="Picks learn from you. Ratings like an equalizer. One history on every screen. 18 channels one click away" src="assets/bento-light-en.webp" width="100%"></picture>
 
-Pre-built binaries from [**Release v1.1.3**](https://github.com/bahead/bah-dgtl-stream/releases/tag/v1.1.3) (built automatically via GitHub Actions):
+<br>
 
-| Platform | Architecture | Download |
-| :--- | :--- | :--- |
-| **macOS** | Apple Silicon (`M1–M4`) | [**BAH.DGTL-STREAM-v1.1.3-mac-arm64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-mac-arm64.dmg) |
-| **macOS** | Intel (`x86_64`) | [**BAH.DGTL-STREAM-v1.1.3-mac-x64.dmg**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-mac-x64.dmg) |
-| **Windows** | `x64` Portable | [**BAH.DGTL-STREAM-v1.1.3-win-x64.exe**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-win-x64.exe) |
-| **Android / Android TV / Projector** | Universal (`arm64-v8a` + `armeabi-v7a`, Android 6.0+) | [**BAH.DGTL-STREAM-v1.1.3-android-tv-mobile.apk**](https://github.com/bahead/bah-dgtl-stream/releases/download/v1.1.3/BAH.DGTL-STREAM-v1.1.3-android-tv-mobile.apk) |
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-tv-dark-en.webp"><img alt="Channels with a character" src="assets/h-tv-light-en.webp" height="36"></picture></h3>
 
----
+Every logo moves its own way. Click, and the tile opens into the live stream
 
-## 🆕 What's New in v1.1.3
+<img alt="Live channels: logos in motion" src="assets/tv-live.webp" width="100%">
 
-- **Autonomous Android / Android TV / Projector APK** — 100% standalone (zero PC required), bundles **TorrServer MatriX.152** (`arm64-v8a` + `armeabi-v7a`), native **Media3 ExoPlayer** with automatic Russian audio priority, Picture-in-Picture, D-pad Leanback navigation, and support down to **Android 6.0 (API 23)** for older projectors.
-- **Cinema Player overhaul & floating Mini-Player** — edge-to-edge player frame (zero rounded corners), glass HUD with animated controls, in-app draggable Mini-Player (`356×200`, keeps playback alive while browsing), and instant audio track + alternative dub switcher.
-- **Strict 0% UKR filter & Russian studio tiers** — automatically filters out Ukrainian-only releases and ranks releases by dub quality (`Red Head Sound / Пифагор / Невафильм / Мосфильм / Лицензия` > `LostFilm / HDRezka / Кубик в кубе` > low-tier voiceovers).
-- **Fast ≤ 5 GB default + 4K HDR toggle** — prioritizes fast-starting 1080p releases (`0.85–5.8 GB`) by default with a one-click switch to `4K HDR` in Settings → Sources.
-- **Watch bookmarks & card redesign** — remembers exact playback second and dub (`Continue · MM:SS · <studio>`, `Watched here · MM:SS`), redesigned *Voices & Quality* accordion, and per-season voice chips for series.
-- **Liquid Light latex neumorphism, Obsidian Cyan & Icon fix** — sculpted Soft UI lighting, crisp Kinopoisk & IMDb badges with hover sheen/spin, bright cyan Obsidian theme, centered 2-row hover actions across all 7 skins, and fixed native taskbar/tray icon.
+<br><br>
 
----
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-skins-dark-en.webp"><img alt="Seven skins" src="assets/h-skins-light-en.webp" height="36"></picture></h3>
 
-## 🖼 Visual Tour
+Layout, icons and motion change, not just the colour
 
-| Liquid Light | Obsidian Cyan |
-| :---: | :---: |
-| <img src="assets/screens/light-home.png" alt="Liquid Light Home"> | <img src="assets/screens/obsidian-cyan.png" alt="Obsidian Cyan"> |
-| *Sculpted latex Soft UI with clean directional shadows* | *Deep Obsidian theme with crisp cyan accent* |
+<img alt="Seven skins flowing into each other" src="assets/skins.webp" width="100%">
 
-| Cinema Player | Floating Mini-Player |
-| :---: | :---: |
-| <img src="assets/screens/player-full.png" alt="Cinema Player"> | <img src="assets/screens/mini-player.png" alt="Mini-Player"> |
-| *Edge-to-edge player with glass HUD & audio picker* | *Keep watching in a draggable corner window* |
+<br><br>
 
-| Android Mobile (Liquid Light) | Android TV & Projectors (D-pad) |
-| :---: | :---: |
-| <img src="assets/screens/android-mobile.png" alt="Android Mobile" width="240"> | <img src="assets/screens/android-tv.png" alt="Android TV"> |
-| *Touch-first UI with embedded TorrServer & ExoPlayer* | *10-foot TV & projector UI with Leanback D-pad focus* |
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-phone-dark-en.webp"><img alt="The same STREAM in your pocket" src="assets/h-phone-light-en.webp" height="36"></picture></h3>
 
----
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/phones-dark.webp"><img alt="Phone: picks, catalog, film card, channels" src="assets/phones-light.webp" width="100%"></picture>
 
-## ⚙ How It Works
+<br>
 
-```mermaid
-flowchart LR
-    A["Personal Taste Engine<br/>(IMDb + KP + Directors + 1–10)"] --> B["Catalog & Metadata<br/>(stateless proxy, no login)"]
-    B --> C["Release Resolver<br/>(0% UKR · studio tiers · ≤5 GB / 4K)"]
-    C --> D["Embedded TorrServer<br/>(MatriX.152 progressive stream)"]
-    D --> E["Built-in Player<br/>(Desktop HUD / Android ExoPlayer)"]
-```
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-setup-dark-en.webp"><img alt="Install" src="assets/h-setup-light-en.webp" height="36"></picture></h3>
 
----
+| | |
+| :--- | :--- |
+| **Windows** | Run the file. If SmartScreen appears: “More info”, then “Run anyway”. The build has no paid signature |
+| **Mac** | Drag to Applications. First launch: right-click, then Open |
+| **Android** | Open the APK and allow installing from your browser. Android 7 or newer |
+| **iPhone** | Open [the page](https://bahead.github.io/bah-dgtl-stream/) in Safari, tap Share, then “Add to Home Screen” |
 
-## 🚀 Installation & First Run
+<h3><picture><source media="(prefers-color-scheme: dark)" srcset="assets/h-faq-dark-en.webp"><img alt="FAQ" src="assets/h-faq-light-en.webp" height="36"></picture></h3>
 
-### Windows (`x64` Portable)
-1. Download `BAH.DGTL-STREAM-v1.1.3-win-x64.exe`.
-2. Double-click to run — **no installer required**.
-3. If Windows SmartScreen appears (unsigned open build), click **More info → Run anyway**.
+<details><summary><b>Do I need an account?</b></summary><br>
 
-### macOS (`Apple Silicon` & `Intel`)
-1. Download the `.dmg` matching your chip (`arm64` for M1–M4, `x64` for Intel).
-2. Drag **BAH.DGTL STREAM.app** into **Applications**.
-3. First launch (unsigned build): right-click **BAH.DGTL STREAM.app** → **Open** → **Open**, or run once in Terminal:
-   ```bash
-   xattr -cr "/Applications/BAH.DGTL STREAM.app"
-   ```
+No. Everything stays with you. A second device connects with a code from the Devices section, data is encrypted before it leaves
 
-### Android, Android TV & Projectors (`.apk`)
-1. Download `BAH.DGTL-STREAM-v1.1.3-android-tv-mobile.apk`.
-2. Allow installing from your browser / file manager ("Install unknown apps") and open the APK.
-3. Works **fully autonomously** on phones, Android TV boxes, and older Android projectors (`API 23+`, `arm64-v8a` & `armeabi-v7a`) — no PC needed.
+</details>
 
----
+<details><summary><b>Can I watch films?</b></summary><br>
 
-## 📄 Open Source & Credits
+STREAM does not host or distribute films. A card links to Kinopoisk, Ivi, Okko, Wink and PREMIER. Your own video files play inside and remember where you stopped
 
-- **Streaming engine:** [TorrServer MatriX.152](https://github.com/YouROK/TorrServer) (**GPL-3.0**). Binaries are downloaded directly from the official release during builds and are not committed to this repository.
-- **Metadata:** public film databases and TMDB / Kinopoisk APIs (not affiliated with or endorsed by TMDB or Kinopoisk).
-- **Design & Engineering:** **BAH.DGTL** — Sergei Bah ([t.me/sergeybah](https://t.me/sergeybah)).
+</details>
+
+<details><summary><b>Where do the channels come from?</b></summary><br>
+
+Open streams of the channels themselves and their official Rutube broadcasts, including the channel’s own ads. Some work only in Russia and dislike a VPN. If you pay a TV provider, add its playlist with the “Свои каналы” tile
+
+</details>
+
+<details><summary><b>Where does film data come from?</b></summary><br>
+
+TMDB, Kinopoisk, IMDb, TVmaze and Wikidata. This product uses the TMDB API but is not endorsed or certified by TMDB
+
+</details>
+
+<br>
 
 <div align="center">
-  <sub>Built with craft by <strong>BAH.DGTL</strong> · Looking for a custom desktop/mobile app, dashboard, or workflow automation? <a href="https://t.me/sergeybah">Reach out on Telegram</a>.</sub>
+
+Design and engineering: <a href="https://t.me/sergeybah"><b>Sergei Bah</b></a>, BAH.DGTL<br>Need an app or automation of your own? <a href="https://t.me/sergeybah">Message me on Telegram</a>
+
+<sub>Channel and service logos belong to their owners</sub>
+
 </div>

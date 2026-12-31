@@ -1,0 +1,8 @@
+{
+  "name": "bah-dgtl-stream",
+  "productName": "BAH.DGTL STREAM",
+  "version": "1.2.0",
+  "description": "Личный дневник кино: что посмотреть, что видел и что понравилось",
+  "author": "BAH.DGTL",
+  "main": "main.js"
+}
