@@ -109,20 +109,141 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [build-mac, build-win, build-android]
-    if: startsWith(github.ref, 'refs/tags/')
+    # Android can release independently of desktop runner failure. Do not
+    # publish on workflow cancellation, branch runs, or failed Android builds.
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/') && needs.build-android.result == 'success' && needs.build-mac.result != 'cancelled' && needs.build-win.result != 'cancelled' }}
     runs-on: ubuntu-latest
+    concurrency:
+      group: bah-stream-release-${{ github.ref }}
+      cancel-in-progress: false
     steps:
-      - uses: actions/download-artifact@v4
+      - name: Download successful macOS build
+        if: needs.build-mac.result == 'success'
+        uses: actions/download-artifact@v4
         with:
-          path: artifacts
-          merge-multiple: true
-      - name: List release artifacts
-        run: ls -lh artifacts
+          name: macos-dmg
+          path: artifacts/macos
+      - name: Download successful Windows build
+        if: needs.build-win.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: windows-x64
+          path: artifacts/windows
+      - name: Download successful Android build
+        uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: artifacts/android
+      - name: Verify and list exact release files
+        id: release-files
+        shell: bash
+        env:
+          MAC_RESULT: ${{ needs.build-mac.result }}
+          WIN_RESULT: ${{ needs.build-win.result }}
+          ANDROID_RESULT: ${{ needs.build-android.result }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          [[ "$GITHUB_REF" == "refs/tags/$GITHUB_REF_NAME" && "$ANDROID_RESULT" == success ]]
+          [[ "$MAC_RESULT" =~ ^(success|failure|skipped)$ && "$WIN_RESULT" =~ ^(success|failure|skipped)$ ]]
+          [[ -d artifacts && ! -L artifacts ]]
+          assets=()
+          require_asset() {
+            local file="$1"
+            local dir="${file%/*}"
+            [[ -d "$dir" && ! -L "$dir" && -f "$file" && ! -L "$file" && -s "$file" ]] || { echo "Missing/invalid asset: $file" >&2; exit 1; }
+            assets+=("$file")
+          }
+          if [[ "$MAC_RESULT" == success ]]; then
+            require_asset "artifacts/macos/BAH.DGTL-STREAM-${GITHUB_REF_NAME}-mac-arm64.dmg"
+            require_asset "artifacts/macos/BAH.DGTL-STREAM-${GITHUB_REF_NAME}-mac-x64.dmg"
+          fi
+          if [[ "$WIN_RESULT" == success ]]; then
+            require_asset "artifacts/windows/BAH.DGTL-STREAM-${GITHUB_REF_NAME}-win-x64.exe"
+          fi
+          require_asset "artifacts/android/BAH.DGTL-STREAM-${GITHUB_REF_NAME}-android-tv-mobile.apk"
+          # Preserve desktop /releases/latest while either desktop build is absent.
+          latest=false
+          if [[ "$MAC_RESULT" == success && "$WIN_RESULT" == success ]]; then latest=true; fi
+          {
+            echo "make_latest=$latest"
+            echo 'files<<BAH_RELEASE_FILES'
+            printf '%s\n' "${assets[@]}"
+            echo 'BAH_RELEASE_FILES'
+          } >> "$GITHUB_OUTPUT"
+      - name: Verify exact tag provenance and refuse existing release
+        id: release-provenance
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REPOSITORY" == bahead/bah-dgtl-stream && "$GITHUB_REF" == "refs/tags/$GITHUB_REF_NAME" ]]
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ && ! "$GITHUB_SHA" =~ ^0{40}$ ]]
+          # Exact singular ref endpoint, not prefix matching. All reads are GET.
+          ref_path="repos/${GITHUB_REPOSITORY}/git/ref/tags/${GITHUB_REF_NAME}"
+          read_ref() {
+            gh api --method GET "$ref_path" | jq -ers --arg ref "$GITHUB_REF" '
+              select(length == 1) | .[0] | select(type == "object" and .ref == $ref and (.object | type) == "object" and
+                (.object.type == "commit" or .object.type == "tag") and
+                (.object.sha | type) == "string" and (.object.sha | test("^[0-9a-f]{40}$")) and
+                (.object.sha | test("^0{40}$") | not)) |
+              [.object.type, .object.sha] | @tsv'
+          }
+          top=$(read_ref)
+          IFS=$'\t' read -r top_type top_sha <<< "$top"
+          kind=$top_type
+          object_sha=$top_sha
+          seen=()
+          # Annotated tag objects are immutable SHA identities. At most eight
+          # exact tag objects; reject malformed/non-commit/cyclic/unknown chains.
+          while [[ "$kind" == tag ]]; do
+            [[ ${#seen[@]} -lt 8 ]] || { echo 'Tag peel limit: HOLD' >&2; exit 1; }
+            for previous in "${seen[@]}"; do
+              [[ "$previous" != "$object_sha" ]] || { echo 'Tag cycle: HOLD' >&2; exit 1; }
+            done
+            seen+=("$object_sha")
+            target=$(gh api --method GET "repos/${GITHUB_REPOSITORY}/git/tags/${object_sha}" | jq -ers --arg sha "$object_sha" '
+              select(length == 1) | .[0] | select(type == "object" and .sha == $sha and (.object | type) == "object" and
+                (.object.type == "commit" or .object.type == "tag") and
+                (.object.sha | type) == "string" and (.object.sha | test("^[0-9a-f]{40}$")) and
+                (.object.sha | test("^0{40}$") | not)) |
+              [.object.type, .object.sha] | @tsv')
+            IFS=$'\t' read -r kind object_sha <<< "$target"
+          done
+          [[ "$kind" == commit && "$object_sha" =~ ^[0-9a-f]{40}$ ]]
+          # GitHub's genuine run SHA is normally the commit; if an event uses
+          # the annotated object SHA, require that exact top object, never an
+          # arbitrary intermediate tag or a current ref unrelated to the run.
+          [[ "$GITHUB_SHA" == "$object_sha" || ( "$top_type" == tag && "$GITHUB_SHA" == "$top_sha" ) ]] || {
+            echo 'Tag does not resolve to the triggering run: HOLD' >&2; exit 1;
+          }
+          # Full paginated inventory includes drafts visible to the authorized job token.
+          # Never modify an existing tag release on retry; recovery is a separate reviewed action.
+          releases=$(gh api --method GET --paginate --slurp "repos/${GITHUB_REPOSITORY}/releases?per_page=100")
+          if ! jq -es --arg tag "$GITHUB_REF_NAME" '
+            select(length == 1) | .[0] | type == "array" and length > 0 and
+            all(.[]; type == "array" and all(.[];
+              type == "object" and (.tag_name | type) == "string" and
+              (.tag_name | length) > 0 and (.draft | type) == "boolean")) and
+            all(.[][]; .tag_name != $tag)
+          ' <<< "$releases" > /dev/null; then
+            echo 'Existing release (including draft) or invalid release inventory: HOLD; no automatic retry.' >&2
+            exit 1
+          fi
+          # Same top ref must still exist unchanged immediately before publish.
+          # Workflow concurrency is not a lock against external publishers.
+          final_top=$(read_ref)
+          [[ "$final_top" == "$top" ]] || { echo 'Tag ref drift: HOLD' >&2; exit 1; }
+          printf 'commit=%s\n' "$object_sha" >> "$GITHUB_OUTPUT"
       - name: Create Release and attach binaries
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ github.ref_name }}
+          target_commitish: ${{ steps.release-provenance.outputs.commit }}
           generate_release_notes: true
-          files: |
-            artifacts/*.dmg
-            artifacts/*.exe
-            artifacts/*.apk
+          make_latest: ${{ steps.release-files.outputs.make_latest }}
+          overwrite_files: false
+          fail_on_unmatched_files: true
+          files: ${{ steps.release-files.outputs.files }}
